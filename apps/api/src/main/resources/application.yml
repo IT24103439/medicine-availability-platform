@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: medicine-availability-api
+  # The datasource comes from the environment: SPRING_DATASOURCE_URL,
+  # SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD. No defaults,
+  # so the application fails fast when they are missing.
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  structured:
+    format:
+      console: ecs
