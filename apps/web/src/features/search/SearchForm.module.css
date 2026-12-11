@@ -1,0 +1,83 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.label {
+  font-weight: 700;
+  font-size: var(--text-md);
+  color: var(--color-on-brand);
+}
+
+/* Fields sit on the teal band, so the field is the brightest surface in it. */
+.input {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  font-size: var(--text-lg);
+}
+
+.error {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--color-surface);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-on-brand);
+}
+
+.submit {
+  inline-size: 100%;
+  font-size: var(--text-lg);
+}
+
+.submit:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+.input:focus-visible {
+  outline-color: var(--color-on-brand);
+  outline-offset: 3px;
+}
+
+.icon {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+@media (min-width: 40rem) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .submit {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .submit {
+    grid-column: auto;
+    inline-size: auto;
+    padding-inline: var(--space-6);
+  }
+
+  /* Keep the button aligned with the inputs even when a field error appears below one. */
+  .medicine,
+  .location {
+    align-self: start;
+  }
+
+  .form:has(.error) .submit {
+    align-self: start;
+    margin-block-start: calc(var(--text-md) * 1.5 + var(--space-2));
+  }
+}

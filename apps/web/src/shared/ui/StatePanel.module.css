@@ -1,0 +1,76 @@
+.panel {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding-block: var(--space-5);
+  border-block: var(--rule);
+}
+
+.error {
+  border-block-color: var(--color-error);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.error .title {
+  color: var(--color-error);
+}
+
+.detail {
+  color: var(--color-ink-muted);
+}
+
+.retry {
+  justify-self: start;
+  margin-block-start: var(--space-2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-5);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.retry:hover {
+  background: var(--color-tint);
+}
+
+/* A slow fill along a ruled track: the one piece of motion, and only while waiting. */
+.pulse {
+  flex: none;
+  position: relative;
+  inline-size: 3rem;
+  block-size: 0.5rem;
+  margin-block-start: 0.6rem;
+  border: 1px solid var(--color-ink-muted);
+  overflow: hidden;
+}
+
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink-muted);
+  transform-origin: left;
+  animation: fill 1.6s var(--ease-out) infinite;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

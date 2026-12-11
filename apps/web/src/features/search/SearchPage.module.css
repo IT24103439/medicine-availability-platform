@@ -1,0 +1,202 @@
+/* The teal band carries the question and the two fields. */
+.band {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-block-end: 6px solid var(--color-brand-deep);
+}
+
+.bandInner {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--gutter) var(--space-6);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  max-inline-size: 16ch;
+}
+
+.lede {
+  color: var(--color-on-brand-muted);
+  font-size: var(--text-md);
+  max-inline-size: 44ch;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-7);
+  padding: var(--space-6) var(--gutter) var(--space-8);
+}
+
+.results {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.resultsHeader {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.resultsHeading {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.resultsHeading:focus {
+  outline: none;
+}
+
+.sortNote {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.stale {
+  opacity: 0.55;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+}
+
+.pageOf {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.aside {
+  padding-block-start: var(--space-6);
+  border-block-start: var(--rule-strong);
+}
+
+.start {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.scope {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.startArt {
+  max-inline-size: 30rem;
+  margin-block-end: var(--space-3);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.emptyArt {
+  max-inline-size: 16rem;
+}
+
+.scopeHeading {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.scopeList {
+  display: grid;
+  border-block-start: var(--rule-strong);
+}
+
+.scopeList li {
+  padding-block: var(--space-4);
+  border-block-end: var(--rule);
+  max-inline-size: var(--measure);
+}
+
+/* With results on screen, small screens shrink the question so the answers start higher up. */
+@media (max-width: 63.99rem) {
+  .compact .bandInner {
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+  }
+
+  .compact .heading {
+    font-size: var(--text-xl);
+  }
+
+  .compact .lede {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .band:not(.compact) .heading {
+    font-size: var(--text-4xl);
+  }
+
+  .bandInner {
+    padding-block: var(--space-7);
+  }
+}
+
+@media (min-width: 64rem) {
+  .heading {
+    font-size: var(--text-4xl);
+  }
+
+  .bandInner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-7);
+    align-items: end;
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  .start {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-8);
+  }
+
+  .empty {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    column-gap: var(--space-7);
+  }
+
+  .emptyArt {
+    max-inline-size: none;
+  }
+}
+
+/* On very wide screens the status guide sits beside the results instead of below them. */
+@media (min-width: 80rem) {
+  .body:has(.aside) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    column-gap: var(--space-7);
+  }
+
+  .aside {
+    position: sticky;
+    inset-block-start: var(--space-5);
+    align-self: start;
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+
+  .heading {
+    font-size: 3.5rem;
+  }
+}

@@ -1,0 +1,103 @@
+/* Shared control vocabulary: one primary shape, one secondary shape, one field shape. */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: var(--text-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.primary {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--color-accent-deep);
+  border-color: var(--color-accent-deep);
+}
+
+/* On a teal band the primary action turns white so it stands apart from the band. */
+.primaryOnBrand {
+  border-color: var(--color-surface-raised);
+  background: var(--color-surface-raised);
+  color: var(--color-brand-deep);
+}
+
+.primaryOnBrand:hover {
+  border-color: var(--color-tint);
+  background: var(--color-tint);
+}
+
+.primary:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.secondary {
+  border: 2px solid var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.secondary:hover {
+  background: var(--color-tint);
+}
+
+.secondary:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  color: var(--color-ink-muted);
+  background: transparent;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fieldLabel {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-4);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+}
+
+.input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.fieldError {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}

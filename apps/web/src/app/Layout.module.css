@@ -1,0 +1,115 @@
+.shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-block-size: 100dvh;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-start: -10rem;
+  z-index: 10;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.skip:focus {
+  inset-block-start: var(--space-3);
+}
+
+.sample {
+  padding: var(--space-2) var(--gutter);
+  background: var(--color-tint);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--gutter);
+  background: var(--color-brand-deep);
+  color: var(--color-on-brand);
+}
+
+.wordmark {
+  display: grid;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.wordmark:focus-visible,
+.navLink:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+.wordmarkTop {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.wordmarkBottom {
+  font-size: var(--text-sm);
+  color: var(--color-on-brand-muted);
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-3);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  color: var(--color-on-brand-muted);
+  border-block-end: 3px solid transparent;
+}
+
+.navLink:hover {
+  color: var(--color-on-brand);
+}
+
+.active {
+  color: var(--color-on-brand);
+  border-block-end-color: var(--color-on-brand);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.footer {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--gutter);
+  background: var(--color-brand-deep);
+  color: var(--color-on-brand-muted);
+  font-size: var(--text-sm);
+}
+
+.footerLead {
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+@media (min-width: 64rem) {
+  .footer {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-7);
+  }
+
+  .navLink {
+    font-size: var(--text-md);
+    padding-inline: var(--space-4);
+  }
+}

@@ -1,0 +1,84 @@
+.guide {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.heading {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  border-block-start: var(--rule-strong);
+}
+
+.item {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-block-end: var(--rule);
+}
+
+.item dd {
+  margin: 0;
+  color: var(--color-ink-muted);
+  max-inline-size: 48ch;
+}
+
+.window {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.windowTitle {
+  font-weight: 700;
+}
+
+.windowText {
+  color: var(--color-ink-muted);
+  max-inline-size: 48ch;
+}
+
+.scale {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 18rem;
+}
+
+.scaleBar {
+  position: relative;
+  display: block;
+  block-size: 0.625rem;
+  border: 1px solid var(--color-ink-muted);
+  background: var(--color-surface-raised);
+}
+
+.scaleUsed {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background: var(--color-ink-muted);
+}
+
+.scaleTicks {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.call {
+  font-weight: 700;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--rule);
+}
+
+@media (min-width: 40rem) and (max-width: 79.99rem) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--space-5);
+  }
+}

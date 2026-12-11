@@ -1,0 +1,51 @@
+.freshness {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.text {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.note {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+/* The full width of the window is 72 hours, ruled at each 24 hour day. */
+.window {
+  position: relative;
+  display: block;
+  block-size: 0.5rem;
+  max-inline-size: 12rem;
+  border: 1px solid var(--color-ink-muted);
+  background: var(--color-surface-raised);
+}
+
+.window::before,
+.window::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: var(--color-line);
+}
+
+.window::before {
+  inset-inline-start: 33.333%;
+}
+
+.window::after {
+  inset-inline-start: 66.666%;
+}
+
+.used {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 2px;
+  background: var(--color-ink-muted);
+}

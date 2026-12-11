@@ -1,0 +1,156 @@
+.table {
+  border-block-start: var(--rule-strong);
+}
+
+.head {
+  display: none;
+}
+
+.rows {
+  display: grid;
+}
+
+/*
+ * Narrow screens: each row is a stacked grading label. Status and confirmation lead,
+ * because they answer the question; the pharmacy name is the link.
+ */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'status arrow'
+    'pharmacy pharmacy'
+    'place place'
+    'medicine medicine'
+    'freshness freshness';
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-5);
+  border-block-end: var(--rule);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--color-surface-raised);
+}
+
+.row:has(.link:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.pharmacy {
+  grid-area: pharmacy;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* The whole row is the link target, so it is easy to hit with a thumb. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.row:hover .link {
+  text-decoration: underline;
+}
+
+.address {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.place {
+  grid-area: place;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.town {
+  font-weight: 700;
+}
+
+.district {
+  color: var(--color-ink-muted);
+}
+
+.medicine {
+  grid-area: medicine;
+  font-size: var(--text-sm);
+}
+
+.status {
+  grid-area: status;
+}
+
+.freshness {
+  grid-area: freshness;
+  padding-block-start: var(--space-2);
+}
+
+.arrow {
+  grid-area: arrow;
+  align-self: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Wide screens: a true table of columns, using the full width of the page. */
+@media (min-width: 64rem) {
+  .head,
+  .row {
+    display: grid;
+    grid-template-columns:
+      minmax(11rem, 2fr) minmax(7rem, 1fr) minmax(8rem, 1.3fr) minmax(9rem, 1fr)
+      minmax(10rem, 1.2fr) 1.25rem;
+    grid-template-areas: 'pharmacy place medicine status freshness arrow';
+    column-gap: var(--space-4);
+    align-items: center;
+  }
+
+  .head {
+    padding-block: var(--space-3);
+    border-block-end: var(--rule);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .row {
+    padding-block: var(--space-4);
+  }
+
+  .place {
+    flex-direction: column;
+  }
+
+  .freshness {
+    padding-block-start: 0;
+  }
+
+  .name {
+    font-size: var(--text-lg);
+  }
+}

@@ -1,0 +1,69 @@
+/* Shared drawing rules for the line illustrations: one stroke weight, flat fills from the palette. */
+.illustration {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paper {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tint {
+  fill: var(--color-tint);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.brand {
+  fill: var(--color-brand);
+}
+
+.brandLine {
+  fill: var(--color-brand);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.onBrand {
+  fill: var(--color-surface-raised);
+}
+
+.available {
+  fill: var(--color-status-available);
+}
+
+.dashed {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.thick {
+  stroke-width: 8;
+}
+
+.fineDash {
+  stroke-dasharray: 3 3;
+}
+
+.muted {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+}

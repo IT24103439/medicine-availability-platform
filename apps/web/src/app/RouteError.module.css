@@ -1,0 +1,11 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-8) var(--gutter);
+}
+
+.heading {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}

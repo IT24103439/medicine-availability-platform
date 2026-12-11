@@ -1,0 +1,61 @@
+/*
+ * Design tokens. A clinical palette: cool white surfaces, deep pharmacy teal bands and
+ * slate text. The accent teal is reserved for the one active thing on screen
+ * (primary action, focus, current selection).
+ */
+:root {
+  --color-brand: #0e4f55;
+  --color-brand-deep: #0a3d42;
+  --color-brand-line: #2c6a70;
+  --color-line-strong: #9fb4b7;
+  --color-tint: #e3eeee;
+  --color-line: #cfdcdd;
+  --color-surface: #f5f8f8;
+  --color-surface-raised: #ffffff;
+  --color-ink: #142326;
+  --color-ink-muted: #4a5d61;
+  --color-on-brand: #f5f8f8;
+  --color-on-brand-muted: #bfd6d8;
+  --color-accent: #0b6e69;
+  --color-accent-deep: #08524e;
+
+  --color-status-available: #1e7b45;
+  --color-status-unavailable: #142326;
+  --color-status-unknown: #5a6b6e;
+  --color-error: #a12b2b;
+
+  --font-body: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Fixed rem scale, ratio about 1.2. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Horizontal page gutter grows with the viewport so wide screens are used, not boxed in. */
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --measure: 68ch;
+
+  --rule: 1px solid var(--color-line);
+  --rule-strong: 2px solid var(--color-ink);
+  --radius: 2px;
+
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --control-height: 3.25rem;
+}

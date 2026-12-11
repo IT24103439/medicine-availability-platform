@@ -1,0 +1,50 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: var(--text-md);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.large {
+  font-size: var(--text-xl);
+  gap: var(--space-3);
+}
+
+.mark {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.markAvailable rect {
+  fill: var(--color-status-available);
+}
+
+.markUnavailable rect,
+.markUnavailable line {
+  fill: none;
+  stroke: var(--color-status-unavailable);
+  stroke-width: 1.5;
+}
+
+.markUnknown rect {
+  fill: none;
+  stroke: var(--color-status-unknown);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 2;
+}
+
+.label[data-status='AVAILABLE'] .text {
+  color: var(--color-status-available);
+}
+
+.label[data-status='UNAVAILABLE'] .text {
+  color: var(--color-status-unavailable);
+}
+
+.label[data-status='UNKNOWN'] .text {
+  color: var(--color-status-unknown);
+}
