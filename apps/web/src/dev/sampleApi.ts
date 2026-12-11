@@ -1,7 +1,7 @@
 /*
  * Development-only stand-in for the API, used by `npm run dev:sample` so the interface can be
  * reviewed before the backend endpoints exist. All pharmacies and statuses are fictional.
- * It follows the planned contract in docs/development/api.md. Remove once the API is live.
+ * It follows the planned API contract in the feature API modules. Remove once the API is live.
  */
 import type { PublicStatus } from '../shared/api/availability';
 
