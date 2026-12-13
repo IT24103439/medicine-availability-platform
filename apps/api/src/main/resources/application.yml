@@ -14,6 +14,13 @@ spring:
   flyway:
     enabled: true
 
+app:
+  # How long a pharmacy's confirmation stays valid. Older information shows as unknown.
+  availability-freshness: ${APP_AVAILABILITY_FRESHNESS:72h}
+  cors:
+    # The one frontend origin allowed to call the API. Required, no default.
+    allowed-origin: ${APP_CORS_ALLOWED_ORIGIN}
+
 management:
   endpoints:
     web:

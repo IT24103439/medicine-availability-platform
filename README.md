@@ -34,7 +34,7 @@ cd apps/api
 .\mvnw.cmd verify
 ```
 
-To run the application, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` (see `apps/api/.env.example`), then run `.\mvnw.cmd spring-boot:run`. The health check is at `/actuator/health`.
+To run the application, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` and `APP_CORS_ALLOWED_ORIGIN` (see `apps/api/.env.example`), then run `.\mvnw.cmd spring-boot:run`. The health check is at `/actuator/health`.
 
 ## Running the frontend
 
