@@ -1,4 +1,5 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { SignInControl } from '../features/auth/SignInControl';
 import styles from './Layout.module.css';
 
 const isSampleMode = import.meta.env.MODE === 'sample';
@@ -27,6 +28,7 @@ export function Layout() {
           >
             For pharmacies
           </NavLink>
+          <SignInControl />
         </nav>
       </header>
       <main id="main" tabIndex={-1} className={styles.main}>

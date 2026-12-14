@@ -1,0 +1,19 @@
+.button {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 2px solid var(--color-on-brand-muted);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-on-brand);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-brand);
+}
+
+.button:focus-visible {
+  outline-color: var(--color-surface);
+}
