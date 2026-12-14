@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { ApiError } from '../../shared/api/client';
 import { useSlowStart } from '../../shared/api/useSlowStart';
 import { LoadingPanel, MessagePanel } from '../../shared/ui/StatePanel';
 import controls from '../../shared/ui/controls.module.css';
@@ -98,10 +99,15 @@ function SearchResults({ criteria, onPageChange }: SearchResultsProps) {
   }
 
   if (query.isError) {
+    const rateLimited = query.error instanceof ApiError && query.error.isRateLimited;
     return (
       <section className={styles.results} aria-label="Search results">
-        <MessagePanel tone="error" title={searchText.errorTitle} onRetry={() => void query.refetch()}>
-          <p>{searchText.errorDetail}</p>
+        <MessagePanel
+          tone="error"
+          title={rateLimited ? searchText.rateLimitedTitle : searchText.errorTitle}
+          onRetry={() => void query.refetch()}
+        >
+          <p>{rateLimited ? searchText.rateLimitedDetail : searchText.errorDetail}</p>
         </MessagePanel>
       </section>
     );

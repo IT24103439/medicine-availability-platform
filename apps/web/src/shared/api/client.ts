@@ -19,6 +19,11 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 
+  /** True when this client has sent too many requests and must wait before trying again. */
+  get isRateLimited(): boolean {
+    return this.status === 429;
+  }
+
   /**
    * True when the server is probably still waking up or unreachable. The hosts sleep when
    * idle, so these failures are worth retrying before showing an error.

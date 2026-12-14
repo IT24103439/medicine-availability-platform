@@ -10,6 +10,8 @@ export const searchText = {
   loadingWhat: 'pharmacies',
   errorTitle: 'Search is not working right now',
   errorDetail: 'Check your connection and try again. If it keeps failing, the service may be down for a short time.',
+  rateLimitedTitle: 'Too many searches in a short time',
+  rateLimitedDetail: 'Wait a minute, then try again.',
   emptyTitle: (medicine: string, location: string) =>
     location ? `No pharmacy in ${location} lists ${medicine}` : `No pharmacy lists ${medicine}`,
   emptyDetail:

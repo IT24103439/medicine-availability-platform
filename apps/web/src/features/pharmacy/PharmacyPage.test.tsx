@@ -54,6 +54,23 @@ describe('PharmacyPage', () => {
     expect(await screen.findByText('This pharmacy is not listed')).toBeInTheDocument();
   });
 
+  it('treats an address the API rejects as malformed as not listed, without offering a retry', async () => {
+    mockFetch(() => jsonResponse({ status: 400, code: 'BAD_REQUEST' }, 400));
+    renderRoute('/pharmacies/not-a-uuid');
+
+    expect(await screen.findByText('This pharmacy is not listed')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  it('explains the rate limit when the pharmacy page is requested too often', async () => {
+    mockFetch(() => jsonResponse({ status: 429, code: 'RATE_LIMITED' }, 429));
+    renderRoute('/pharmacies/p-1');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Too many requests');
+    expect(alert).toHaveTextContent('Wait a minute');
+  });
+
   it('sends an anonymous report about a medicine chosen from the list', async () => {
     const fetchSpy = pharmacyApi();
     renderRoute('/pharmacies/p-1');

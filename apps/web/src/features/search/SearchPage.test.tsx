@@ -93,4 +93,14 @@ describe('SearchPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Lakeview Pharmacy' })).toBeInTheDocument();
   });
+
+  it('explains the rate limit instead of blaming the connection', async () => {
+    mockFetch(() => jsonResponse({ status: 429, code: 'RATE_LIMITED' }, 429));
+    renderRoute('/?medicine=paracetamol');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Too many searches');
+    expect(alert).toHaveTextContent('Wait a minute');
+    expect(alert).not.toHaveTextContent('connection');
+  });
 });

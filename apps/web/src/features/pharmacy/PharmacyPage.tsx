@@ -38,7 +38,9 @@ export function PharmacyPage() {
   }
 
   if (query.isError) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404;
+    // The API answers 400 for an address that is not a valid id. Retrying cannot help, so it reads as not listed.
+    const notFound = query.error instanceof ApiError && (query.error.status === 404 || query.error.status === 400);
+    const rateLimited = query.error instanceof ApiError && query.error.isRateLimited;
     return (
       <div className={styles.statePage}>
         <BackLink />
@@ -47,8 +49,12 @@ export function PharmacyPage() {
             <p>It may have been removed or is not approved yet. Search again to find another pharmacy.</p>
           </MessagePanel>
         ) : (
-          <MessagePanel tone="error" title="The pharmacy details could not be loaded" onRetry={() => void query.refetch()}>
-            <p>Check your connection and try again.</p>
+          <MessagePanel
+            tone="error"
+            title={rateLimited ? 'Too many requests in a short time' : 'The pharmacy details could not be loaded'}
+            onRetry={() => void query.refetch()}
+          >
+            <p>{rateLimited ? 'Wait a minute, then try again.' : 'Check your connection and try again.'}</p>
           </MessagePanel>
         )}
       </div>
