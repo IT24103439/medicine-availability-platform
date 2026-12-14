@@ -1,4 +1,4 @@
-package lk.medicineavailability.pharmacy.domain;
+package lk.medicineavailability.pharmacy;
 
 /** Registration lifecycle. Only an approved pharmacy appears in search or can update availability. */
 public enum PharmacyStatus {

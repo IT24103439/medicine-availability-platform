@@ -21,6 +21,13 @@ public class IdentityService {
         return users.findBySubject(subject).map(IdentityService::toAccount);
     }
 
+    /** Returns the user for this subject, creating it as pharmacy staff on first registration. */
+    @Transactional
+    public UserAccount registerStaff(String subject) {
+        return toAccount(users.findBySubject(subject)
+                .orElseGet(() -> users.save(new AppUser(subject, Role.PHARMACY_STAFF))));
+    }
+
     /** Makes sure the given subject exists as an administrator. Safe to run on every start. */
     @Transactional
     public void ensureAdministrator(String subject) {

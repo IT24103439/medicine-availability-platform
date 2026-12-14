@@ -8,7 +8,7 @@ import java.util.UUID;
 import lk.medicineavailability.PostgresTestConfiguration;
 import lk.medicineavailability.pharmacy.domain.Pharmacy;
 import lk.medicineavailability.pharmacy.domain.PharmacyStaff;
-import lk.medicineavailability.pharmacy.domain.PharmacyStatus;
+import lk.medicineavailability.pharmacy.PharmacyStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

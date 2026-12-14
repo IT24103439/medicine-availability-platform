@@ -2,9 +2,12 @@ package lk.medicineavailability.platform.web;
 
 import java.util.ArrayList;
 import java.util.List;
+import lk.medicineavailability.platform.ConflictException;
+import lk.medicineavailability.platform.ForbiddenException;
 import lk.medicineavailability.platform.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,6 +33,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     static final String VALIDATION_FAILED = "VALIDATION_FAILED";
     static final String CONCURRENT_UPDATE = "CONCURRENT_UPDATE";
+    static final String CONFLICT = "CONFLICT";
     static final String INTERNAL_ERROR = "INTERNAL_ERROR";
     static final String BAD_REQUEST = "BAD_REQUEST";
     static final String NOT_FOUND = "NOT_FOUND";
@@ -43,6 +47,25 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     ProblemDetail handleNotFound(NotFoundException exception) {
         return problem(HttpStatus.NOT_FOUND, exception.getCode(), exception.getMessage());
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    ProblemDetail handleForbidden(ForbiddenException exception) {
+        return problem(HttpStatus.FORBIDDEN, exception.getCode(), exception.getMessage());
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    ProblemDetail handleConflict(ConflictException exception) {
+        return problem(HttpStatus.CONFLICT, exception.getCode(), exception.getMessage());
+    }
+
+    /**
+     * A database constraint stopped the write, typically because two identical requests raced. The
+     * constraint name and SQL stay in the server, not in the response.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataConflict() {
+        return problem(HttpStatus.CONFLICT, CONFLICT, "The request conflicts with existing data.");
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)

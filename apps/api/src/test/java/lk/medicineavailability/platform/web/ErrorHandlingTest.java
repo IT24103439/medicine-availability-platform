@@ -12,6 +12,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lk.medicineavailability.platform.ConflictException;
+import lk.medicineavailability.platform.ForbiddenException;
 import lk.medicineavailability.platform.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +23,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -105,6 +108,29 @@ class ErrorHandlingTest {
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+    }
+
+    @Test
+    void mapsAForbiddenExceptionToItsOwnStatus() throws Exception {
+        mockMvc.perform(get("/probe/forbidden"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
+    void mapsAConflictExceptionToItsOwnCode() throws Exception {
+        mockMvc.perform(get("/probe/already-there"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PHARMACY_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void mapsABrokenDatabaseConstraintToAConflictWithoutRevealingIt() throws Exception {
+        mockMvc.perform(get("/probe/constraint"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("pharmacy_staff_pk"))));
     }
 
     @Test
@@ -193,6 +219,21 @@ class ErrorHandlingTest {
         @GetMapping("/probe/conflict")
         String conflict() {
             throw new OptimisticLockingFailureException("stale pharmacy row");
+        }
+
+        @GetMapping("/probe/forbidden")
+        String forbidden() {
+            throw new ForbiddenException("FORBIDDEN", "You may not do this.");
+        }
+
+        @GetMapping("/probe/already-there")
+        String alreadyThere() {
+            throw new ConflictException("PHARMACY_ALREADY_REGISTERED", "Already registered.");
+        }
+
+        @GetMapping("/probe/constraint")
+        String constraint() {
+            throw new DataIntegrityViolationException("duplicate key value violates constraint pharmacy_staff_pk");
         }
 
         @GetMapping("/probe/boom")

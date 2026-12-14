@@ -64,4 +64,21 @@ class IdentityServiceIntegrationTest {
 
         assertThat(service.findBySubject("staff-1")).hasValueSatisfying(user -> assertThat(user.role()).isEqualTo(Role.ADMIN));
     }
+
+    @Test
+    void registersANewSubjectAsPharmacyStaff() {
+        UserAccount account = service.registerStaff("new-person");
+
+        assertThat(account.role()).isEqualTo(Role.PHARMACY_STAFF);
+        assertThat(service.findBySubject("new-person")).contains(account);
+    }
+
+    @Test
+    void keepsTheExistingRoleWhenRegisteringAKnownSubject() {
+        service.ensureAdministrator("boss");
+
+        assertThat(service.registerStaff("boss").role()).isEqualTo(Role.ADMIN);
+        assertThat(jdbc.queryForObject("select count(*) from app_user where subject = 'boss'", Integer.class))
+                .isEqualTo(1);
+    }
 }
