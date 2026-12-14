@@ -2,7 +2,7 @@
 
 A web platform for Sri Lanka that helps people find which pharmacies currently have a specific medicine, so they can avoid unnecessary trips and delays in getting treatment. Pharmacies keep their own availability up to date.
 
-> **Status:** Early stage. The backend has the database schema and the public endpoints (search, pharmacy details and availability, report submission) with rate limiting; the backend validates sign-in tokens, but the staff and administrator endpoints and the sign-in screens are not built yet. The frontend has the public pages (search, pharmacy details, reports) and works against the real API, or against fictional sample data for review without a backend. Pharmacy staff and administrator screens wait for sign-in.
+> **Status:** Early stage. The backend has the database schema and the public endpoints (search, pharmacy details and availability, report submission) with rate limiting; the backend validates sign-in tokens, and the frontend can sign people in (when configured), but the staff and administrator endpoints and screens are not built yet. The frontend has the public pages (search, pharmacy details, reports) and works against the real API, or against fictional sample data for review without a backend. Pharmacy staff and administrator screens wait for sign-in.
 
 ## Technology Stack
 
@@ -46,7 +46,7 @@ npm install
 npm run dev:sample
 ```
 
-This serves the app at `http://localhost:5173` with fictional sample data and needs no backend. To use the real API instead, start the backend (see above), copy `apps/web/.env.example` to `apps/web/.env.local` and run `npm run dev`. The API only accepts requests from the origin set in `APP_CORS_ALLOWED_ORIGIN`, which must match the address of the frontend (`http://localhost:5173` by default). The other scripts (`lint`, `typecheck`, `test`, `build`) are listed in `apps/web/package.json`.
+This serves the app at `http://localhost:5173` with fictional sample data and needs no backend. To use the real API instead, start the backend (see above), copy `apps/web/.env.example` to `apps/web/.env.local` and run `npm run dev`. The API only accepts requests from the origin set in `APP_CORS_ALLOWED_ORIGIN`, which must match the address of the frontend (`http://localhost:5173` by default). Sign-in stays hidden until `VITE_OIDC_AUTHORITY` and `VITE_OIDC_CLIENT_ID` are set in `.env.local`; register the app as a public single-page client at the identity provider with the redirect address `<frontend origin>/auth/callback`. The other scripts (`lint`, `typecheck`, `test`, `build`) are listed in `apps/web/package.json`.
 
 ## License
 
