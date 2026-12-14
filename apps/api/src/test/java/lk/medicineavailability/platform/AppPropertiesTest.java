@@ -60,4 +60,37 @@ class AppPropertiesTest {
         runner.withPropertyValues("app.cors.allowed-origin=http://localhost:5173")
                 .run(context -> assertThat(context).hasNotFailed());
     }
+
+    @Test
+    void usesTheDefaultRateLimitsWhenNothingIsConfigured() {
+        runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org").run(context -> {
+            AppProperties.RateLimit limits = context.getBean(AppProperties.class).rateLimit();
+            assertThat(limits.readPerMinute()).isEqualTo(60);
+            assertThat(limits.reportPerMinute()).isEqualTo(5);
+            assertThat(limits.clientIpHeader()).isNull();
+        });
+    }
+
+    @Test
+    void readsConfiguredRateLimits() {
+        runner.withPropertyValues(
+                        "app.cors.allowed-origin=https://app.example.org",
+                        "app.rate-limit.read-per-minute=120",
+                        "app.rate-limit.report-per-minute=2",
+                        "app.rate-limit.client-ip-header=X-Forwarded-For")
+                .run(context -> {
+                    AppProperties.RateLimit limits = context.getBean(AppProperties.class).rateLimit();
+                    assertThat(limits.readPerMinute()).isEqualTo(120);
+                    assertThat(limits.reportPerMinute()).isEqualTo(2);
+                    assertThat(limits.clientIpHeader()).isEqualTo("X-Forwarded-For");
+                });
+    }
+
+    @Test
+    void rejectsALimitBelowOneAndAMalformedHeaderName() {
+        runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.rate-limit.read-per-minute=0")
+                .run(context -> assertThat(context).hasFailed());
+        runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.rate-limit.client-ip-header=bad header")
+                .run(context -> assertThat(context).hasFailed());
+    }
 }

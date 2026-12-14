@@ -1,6 +1,7 @@
 package lk.medicineavailability.platform;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,12 +16,30 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param availabilityFreshness how long a pharmacy's confirmation stays valid before it shows as unknown
  * @param cors the browser origin allowed to call the API
+ * @param rateLimit how many requests one client may make to the public endpoints
  */
 @Validated
 @ConfigurationProperties("app")
 public record AppProperties(
         @DefaultValue("72h") @NotNull Duration availabilityFreshness,
-        @Valid @NotNull Cors cors) {
+        @Valid @NotNull Cors cors,
+        @DefaultValue @Valid RateLimit rateLimit) {
+
+    /**
+     * Limits are per client address and per minute.
+     *
+     * @param readPerMinute search and pharmacy page requests
+     * @param reportPerMinute report submissions, kept low because they write data
+     * @param clientIpHeader the header in which the hosting proxy appends the real client address, for
+     *     example {@code X-Forwarded-For}; leave empty to use the connection address. Set it only
+     *     when every request really passes through one such proxy, or callers could choose their own
+     *     address.
+     */
+    public record RateLimit(
+            @DefaultValue("60") @Min(1) int readPerMinute,
+            @DefaultValue("5") @Min(1) int reportPerMinute,
+            @Pattern(regexp = "[A-Za-z0-9-]{0,50}", message = "must be a header name") String clientIpHeader) {
+    }
 
     /**
      * @param allowedOrigin the one frontend origin, for example {@code https://app.example.org}:

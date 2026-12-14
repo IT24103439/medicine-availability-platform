@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(controllers = WebSecurityTest.ProbeController.class)
-@Import({WebSecurityTest.ProbeController.class, WebSecurityConfiguration.class})
+@Import({WebSecurityTest.ProbeController.class, WebSecurityConfiguration.class, WebTestClockConfiguration.class})
 class WebSecurityTest {
 
     private static final String ALLOWED = "http://localhost:5173";

@@ -21,6 +21,12 @@ app:
     # The one frontend origin allowed to call the API. Required, no default.
     allowed-origin: ${APP_CORS_ALLOWED_ORIGIN}
 
+  rate-limit:
+    read-per-minute: ${APP_RATE_LIMIT_READ_PER_MINUTE:60}
+    report-per-minute: ${APP_RATE_LIMIT_REPORT_PER_MINUTE:5}
+    # Header in which the hosting proxy appends the real client address. Empty uses the connection address.
+    client-ip-header: ${APP_RATE_LIMIT_CLIENT_IP_HEADER:}
+
 management:
   endpoints:
     web:
