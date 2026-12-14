@@ -6,7 +6,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Collections;
@@ -16,8 +15,6 @@ import lk.medicineavailability.platform.AppProperties;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.UrlPathHelper;
@@ -40,12 +37,12 @@ class RateLimitFilter extends OncePerRequestFilter {
 
     private final RateLimiter limiter;
     private final AppProperties.RateLimit settings;
-    private final ObjectMapper objectMapper;
+    private final ProblemResponseWriter problemWriter;
 
     RateLimitFilter(Clock clock, AppProperties properties, ObjectMapper objectMapper) {
         this.limiter = new RateLimiter(clock, Duration.ofMinutes(1));
         this.settings = properties.rateLimit();
-        this.objectMapper = objectMapper;
+        this.problemWriter = new ProblemResponseWriter(objectMapper);
     }
 
     @Override
@@ -98,13 +95,11 @@ class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private void reject(HttpServletResponse response, long retryAfterSeconds) throws IOException {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again in " + retryAfterSeconds + " seconds.");
-        problem.setProperty("code", "RATE_LIMITED");
-        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
-        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getOutputStream(), problem);
+        problemWriter.write(
+                response,
+                HttpStatus.TOO_MANY_REQUESTS,
+                "RATE_LIMITED",
+                "Too many requests. Try again in " + retryAfterSeconds + " seconds.");
     }
 }

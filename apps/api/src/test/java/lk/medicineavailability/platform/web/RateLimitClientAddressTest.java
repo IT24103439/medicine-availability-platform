@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Import({
     RateLimitClientAddressTest.ProbeController.class,
     RateLimitClientAddressTest.ClockConfiguration.class,
+    PermitAllSecurityTestConfiguration.class,
     WebSecurityConfiguration.class
 })
 @TestPropertySource(properties = {

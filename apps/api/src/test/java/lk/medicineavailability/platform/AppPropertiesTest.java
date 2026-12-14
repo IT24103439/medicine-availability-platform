@@ -15,7 +15,11 @@ class AppPropertiesTest {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(
                     ConfigurationPropertiesAutoConfiguration.class, ValidationAutoConfiguration.class))
-            .withUserConfiguration(Config.class);
+            .withUserConfiguration(Config.class)
+            .withPropertyValues(
+                    "app.security.issuer=https://issuer.example/token",
+                    "app.security.audience=medicine-api",
+                    "app.security.jwks-uri=https://issuer.example/jwks");
 
     @EnableConfigurationProperties(AppProperties.class)
     static class Config {
@@ -91,6 +95,48 @@ class AppPropertiesTest {
         runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.rate-limit.read-per-minute=0")
                 .run(context -> assertThat(context).hasFailed());
         runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.rate-limit.client-ip-header=bad header")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void readsTheTokenSettings() {
+        runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org").run(context -> {
+            AppProperties.Security security = context.getBean(AppProperties.class).security();
+            assertThat(security.issuer()).isEqualTo("https://issuer.example/token");
+            assertThat(security.audience()).isEqualTo("medicine-api");
+            assertThat(security.jwksUri()).isEqualTo("https://issuer.example/jwks");
+            assertThat(security.firstAdministratorSubject()).isNull();
+        });
+    }
+
+    @Test
+    void failsToStartWithoutTheTokenSettings() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(
+                        ConfigurationPropertiesAutoConfiguration.class, ValidationAutoConfiguration.class))
+                .withUserConfiguration(Config.class)
+                .withPropertyValues("app.cors.allowed-origin=https://app.example.org")
+                .run(context -> assertThat(context).hasFailed());
+        for (String missing : new String[] {"issuer", "audience", "jwks-uri"}) {
+            runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.security." + missing + "=")
+                    .run(context -> assertThat(context).hasFailed());
+        }
+    }
+
+    @Test
+    void rejectsAJwksAddressThatIsNotHttp() {
+        runner.withPropertyValues("app.cors.allowed-origin=https://app.example.org", "app.security.jwks-uri=file:///etc/keys")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void acceptsAFirstAdministratorSubjectAndRejectsOneWithSpaces() {
+        runner.withPropertyValues(
+                        "app.cors.allowed-origin=https://app.example.org", "app.security.first-administrator-subject=abc-123")
+                .run(context -> assertThat(context.getBean(AppProperties.class).security().firstAdministratorSubject())
+                        .isEqualTo("abc-123"));
+        runner.withPropertyValues(
+                        "app.cors.allowed-origin=https://app.example.org", "app.security.first-administrator-subject=two words")
                 .run(context -> assertThat(context).hasFailed());
     }
 }

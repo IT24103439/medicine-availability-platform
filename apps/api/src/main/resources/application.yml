@@ -27,6 +27,14 @@ app:
     # Header in which the hosting proxy appends the real client address. Empty uses the connection address.
     client-ip-header: ${APP_RATE_LIMIT_CLIENT_IP_HEADER:}
 
+  security:
+    # Where sign-in tokens come from. All three are required, so the application fails at startup without them.
+    issuer: ${APP_SECURITY_ISSUER}
+    audience: ${APP_SECURITY_AUDIENCE}
+    jwks-uri: ${APP_SECURITY_JWKS_URI}
+    # The token subject of the first administrator. Empty means none is created.
+    first-administrator-subject: ${APP_FIRST_ADMINISTRATOR_SUBJECT:}
+
 management:
   endpoints:
     web:

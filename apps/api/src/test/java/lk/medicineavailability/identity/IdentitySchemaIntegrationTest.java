@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.persistence.EntityManager;
 import lk.medicineavailability.PostgresTestConfiguration;
 import lk.medicineavailability.identity.domain.AppUser;
-import lk.medicineavailability.identity.domain.Role;
+import lk.medicineavailability.identity.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;

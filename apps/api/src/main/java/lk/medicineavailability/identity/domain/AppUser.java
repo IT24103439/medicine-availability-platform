@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import lk.medicineavailability.identity.Role;
 import org.hibernate.annotations.CreationTimestamp;
 
 /** A local user, identified only by the token subject. No personal data is stored. */
@@ -54,5 +55,9 @@ public class AppUser {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public void makeAdministrator() {
+        this.role = Role.ADMIN;
     }
 }

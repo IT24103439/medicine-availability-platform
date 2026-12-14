@@ -2,7 +2,7 @@
 
 A web platform for Sri Lanka that helps people find which pharmacies currently have a specific medicine, so they can avoid unnecessary trips and delays in getting treatment. Pharmacies keep their own availability up to date.
 
-> **Status:** Early stage. The backend has the database schema and the public endpoints (search, pharmacy details and availability, report submission) with rate limiting; sign-in and the staff and administrator endpoints are not built yet. The frontend has the public pages (search, pharmacy details, reports) and works against the real API, or against fictional sample data for review without a backend. Pharmacy staff and administrator screens wait for sign-in.
+> **Status:** Early stage. The backend has the database schema and the public endpoints (search, pharmacy details and availability, report submission) with rate limiting; the backend validates sign-in tokens, but the staff and administrator endpoints and the sign-in screens are not built yet. The frontend has the public pages (search, pharmacy details, reports) and works against the real API, or against fictional sample data for review without a backend. Pharmacy staff and administrator screens wait for sign-in.
 
 ## Technology Stack
 
@@ -34,7 +34,7 @@ cd apps/api
 .\mvnw.cmd verify
 ```
 
-To run the application, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` and `APP_CORS_ALLOWED_ORIGIN` (see `apps/api/.env.example`), then run `.\mvnw.cmd spring-boot:run`. The health check is at `/actuator/health`.
+To run the application, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `APP_CORS_ALLOWED_ORIGIN` and the three token settings `APP_SECURITY_ISSUER`, `APP_SECURITY_AUDIENCE` and `APP_SECURITY_JWKS_URI` (see `apps/api/.env.example`), then run `.\mvnw.cmd spring-boot:run`. The health check is at `/actuator/health`.
 
 ## Running the frontend
 

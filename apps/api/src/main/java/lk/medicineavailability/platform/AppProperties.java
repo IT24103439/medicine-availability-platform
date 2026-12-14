@@ -17,13 +17,33 @@ import org.springframework.validation.annotation.Validated;
  * @param availabilityFreshness how long a pharmacy's confirmation stays valid before it shows as unknown
  * @param cors the browser origin allowed to call the API
  * @param rateLimit how many requests one client may make to the public endpoints
+ * @param security how sign-in tokens are validated, and who the first administrator is
  */
 @Validated
 @ConfigurationProperties("app")
 public record AppProperties(
         @DefaultValue("72h") @NotNull Duration availabilityFreshness,
         @Valid @NotNull Cors cors,
-        @DefaultValue @Valid RateLimit rateLimit) {
+        @DefaultValue @Valid RateLimit rateLimit,
+        @Valid @NotNull Security security) {
+
+    /**
+     * Where sign-in tokens come from. The backend validates the signature (against the key set at
+     * {@code jwksUri}), the issuer, the audience and the expiry, and accepts nothing else.
+     *
+     * @param issuer the exact {@code iss} value of the tokens
+     * @param audience a value that the {@code aud} claim must contain
+     * @param jwksUri where the provider publishes its signing keys
+     * @param firstAdministratorSubject the token {@code sub} of the first administrator, created at
+     *     startup; leave empty once administrators exist
+     */
+    public record Security(
+            @NotBlank String issuer,
+            @NotBlank String audience,
+            @NotBlank @Pattern(regexp = "https?://\\S+", message = "must be an http or https address") String jwksUri,
+            @Pattern(regexp = "(\\S{1,255})?", message = "must be a single value of up to 255 characters")
+                    String firstAdministratorSubject) {
+    }
 
     /**
      * Limits are per client address and per minute.

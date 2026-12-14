@@ -31,7 +31,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(controllers = ErrorHandlingTest.ProbeController.class)
-@Import({ErrorHandlingTest.ProbeController.class, WebSecurityConfiguration.class, WebTestClockConfiguration.class})
+@Import({ErrorHandlingTest.ProbeController.class, WebSecurityConfiguration.class, WebTestClockConfiguration.class,
+    PermitAllSecurityTestConfiguration.class})
 @ExtendWith(OutputCaptureExtension.class)
 class ErrorHandlingTest {
 

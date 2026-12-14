@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Import({
     RateLimitFilterTest.ProbeController.class,
     RateLimitFilterTest.ClockConfiguration.class,
+    PermitAllSecurityTestConfiguration.class,
     WebSecurityConfiguration.class
 })
 @TestPropertySource(properties = {"app.rate-limit.read-per-minute=3", "app.rate-limit.report-per-minute=2"})
