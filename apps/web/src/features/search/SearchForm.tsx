@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import controls from '../../shared/ui/controls.module.css';
-import { DISTRICTS } from './districts';
+import { DISTRICTS } from '../../shared/data/districts';
 import { MEDICINE_MIN_LENGTH, TEXT_MAX_LENGTH } from './searchApi';
 import type { SearchCriteria } from './searchApi';
 import { searchText } from './text';

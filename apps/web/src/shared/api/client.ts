@@ -106,14 +106,33 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
+/**
+ * The token is only sent when a call needs it. A public endpoint answers 401 to an expired
+ * token, so public calls must not carry one.
+ */
+function authorization(accessToken?: string): Record<string, string> {
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+}
+
 export async function apiGet<T>(
   path: string,
   params?: Record<string, QueryValue>,
   signal?: AbortSignal,
+  accessToken?: string,
 ): Promise<T> {
   const response = await send(buildUrl(path, params), {
-    headers: { Accept: 'application/json' },
+    headers: { Accept: 'application/json', ...authorization(accessToken) },
     signal,
+  });
+  return (await response.json()) as T;
+}
+
+/** Posts JSON to an endpoint that answers with a body, such as a create that returns the new record. */
+export async function apiPostJson<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
+  const response = await send(buildUrl(path), {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...authorization(accessToken) },
+    body: JSON.stringify(body),
   });
   return (await response.json()) as T;
 }

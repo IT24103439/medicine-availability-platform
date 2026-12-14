@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router';
 import { FRESHNESS_WINDOW_HOURS } from '../../shared/api/availability';
+import controls from '../../shared/ui/controls.module.css';
 import { CounterIllustration } from './CounterIllustration';
 import styles from './InfoPage.module.css';
 
@@ -65,12 +67,12 @@ export function ForPharmaciesPage() {
           </div>
           <section aria-labelledby="signin-heading" className={styles.notice}>
             <h2 id="signin-heading" className={styles.sectionHeading}>
-              Pharmacy sign-in is not open yet
+              Ready to list your pharmacy?
             </h2>
-            <p>
-              Registration opens when staff sign-in is ready. Until then, pharmacies cannot be added or updated
-              through this site.
-            </p>
+            <p>Register your pharmacy, or check where your registration stands.</p>
+            <Link to="/my-pharmacy" className={controls.primary}>
+              Register or check your pharmacy
+            </Link>
           </section>
         </div>
       </div>
