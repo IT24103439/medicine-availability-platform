@@ -30,6 +30,7 @@ class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Pattern ADDRESS = Pattern.compile("[0-9A-Fa-f:.]{3,45}");
     private static final String SEARCH_PATH = "/api/v1/search";
+    private static final String LOCALITY_PATH = "/api/v1/localities";
     private static final String PHARMACY_PATH_PREFIX = "/api/v1/pharmacies/";
     private static final String REPORT_PATH = "/api/v1/reports";
 
@@ -68,7 +69,7 @@ class RateLimitFilter extends OncePerRequestFilter {
     private static Budget budgetFor(HttpServletRequest request) {
         String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
         String method = request.getMethod();
-        if ("GET".equals(method) && (path.equals(SEARCH_PATH) || path.startsWith(PHARMACY_PATH_PREFIX))) {
+        if ("GET".equals(method) && (path.equals(SEARCH_PATH) || path.equals(LOCALITY_PATH) || path.startsWith(PHARMACY_PATH_PREFIX))) {
             return Budget.READ;
         }
         if ("POST".equals(method) && path.equals(REPORT_PATH)) {

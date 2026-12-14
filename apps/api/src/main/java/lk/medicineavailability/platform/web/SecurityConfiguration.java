@@ -35,7 +35,7 @@ class SecurityConfiguration {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, "/api/v1/search").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/search", "/api/v1/localities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/pharmacies/*", "/api/v1/pharmacies/*/availability")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/reports").permitAll()

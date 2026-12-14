@@ -67,11 +67,11 @@ class RateLimitFilterTest {
     }
 
     @Test
-    void sharesOneReadBudgetBetweenSearchAndPharmacyPages() throws Exception {
+    void sharesOneReadBudgetBetweenSearchPharmacyPagesAndLocalities() throws Exception {
         RequestPostProcessor client = from("10.0.0.2");
         mockMvc.perform(get("/api/v1/search").with(client)).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/pharmacies/abc").with(client)).andExpect(status().isOk());
-        mockMvc.perform(get("/api/v1/pharmacies/abc/availability").with(client)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/localities").with(client)).andExpect(status().isOk());
 
         mockMvc.perform(get("/api/v1/search").with(client)).andExpect(status().isTooManyRequests());
     }
@@ -155,7 +155,7 @@ class RateLimitFilterTest {
     @RestController
     static class ProbeController {
 
-        @GetMapping({"/api/v1/search", "/api/v1/pharmacies/abc", "/api/v1/pharmacies/abc/availability",
+        @GetMapping({"/api/v1/search", "/api/v1/localities", "/api/v1/pharmacies/abc", "/api/v1/pharmacies/abc/availability",
             "/api/v1/other"})
         String read() {
             return "ok";

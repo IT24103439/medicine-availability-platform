@@ -1,6 +1,9 @@
 package lk.medicineavailability.location;
 
 import lk.medicineavailability.location.repository.LocalityRepository;
+import lk.medicineavailability.platform.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,5 +20,15 @@ public class LocationService {
     @Transactional(readOnly = true)
     public boolean localityExists(Long localityId) {
         return localities.existsById(localityId);
+    }
+
+    /** The towns of one district, in alphabetical order. An unknown district has none. */
+    @Transactional(readOnly = true)
+    public PageResponse<LocalityResponse> listLocalities(String districtName, int page, int size) {
+        Page<LocalityResponse> result = localities
+                .findByDistrictName(districtName.trim(), PageRequest.of(page, size))
+                .map(locality -> new LocalityResponse(
+                        locality.getId(), locality.getName(), locality.getDistrict().getName()));
+        return PageResponse.of(result.getContent(), page, size, result.getTotalElements());
     }
 }
