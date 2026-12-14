@@ -2,7 +2,7 @@
 
 A web platform for Sri Lanka that helps people find which pharmacies currently have a specific medicine, so they can avoid unnecessary trips and delays in getting treatment. Pharmacies keep their own availability up to date.
 
-> **Status:** Early stage. The backend project is set up with no API endpoints yet. The frontend has the public pages (search, pharmacy details, reports) built against a planned API contract and runs on fictional sample data in development. Pharmacy staff and administrator screens wait for sign-in.
+> **Status:** Early stage. The backend has the database schema, error handling and the public search endpoint; the other endpoints are not built yet. The frontend has the public pages (search, pharmacy details, reports) built against a planned API contract and runs on fictional sample data in development. Pharmacy staff and administrator screens wait for sign-in.
 
 ## Technology Stack
 
