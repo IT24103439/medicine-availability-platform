@@ -7,10 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import lk.medicineavailability.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,10 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -31,21 +26,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /** Exercises the public search endpoint through to PostgreSQL. Each test rolls back its data. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({PostgresTestConfiguration.class, SearchEndpointIntegrationTest.FixedClockConfiguration.class})
+@Import({PostgresTestConfiguration.class, FixedClockTestConfiguration.class})
 @Testcontainers(disabledWithoutDocker = true)
 @Transactional
 class SearchEndpointIntegrationTest {
 
-    private static final Instant NOW = Instant.parse("2026-12-12T10:00:00Z");
-
-    @TestConfiguration
-    static class FixedClockConfiguration {
-        @Bean
-        @Primary
-        Clock fixedClock() {
-            return Clock.fixed(NOW, ZoneOffset.UTC);
-        }
-    }
+    private static final Instant NOW = FixedClockTestConfiguration.NOW;
 
     @Autowired
     private MockMvc mockMvc;
@@ -53,26 +39,24 @@ class SearchEndpointIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-    private Long userId;
+    private PublicTestData data;
     private Long peradeniya;
     private Long colombo;
 
     @BeforeEach
     void seedPlaces() {
-        userId = jdbc.queryForObject(
-                "insert into app_user (subject, role) values ('staff-subject', 'PHARMACY_STAFF') returning id",
-                Long.class);
-        peradeniya = locality("Kandy", "Peradeniya");
-        colombo = locality("Colombo", "Fort");
+        data = new PublicTestData(jdbc, NOW);
+        peradeniya = data.locality("Kandy", "Peradeniya");
+        colombo = data.locality("Colombo", "Fort");
     }
 
     // ---- matching -------------------------------------------------------------------------
 
     @Test
     void findsAPharmacyByPartOfTheMedicineNameIgnoringCase() throws Exception {
-        UUID pharmacy = pharmacy("Hillside Chemists", peradeniya, "APPROVED");
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
-        listed(pharmacy, medicine, "AVAILABLE", NOW.minus(Duration.ofHours(1)));
+        UUID pharmacy = data.pharmacy("Hillside Chemists", peradeniya, "APPROVED");
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
+        data.listed(pharmacy, medicine, "AVAILABLE", NOW.minus(Duration.ofHours(1)));
 
         search("PARAC", "")
                 .andExpect(status().isOk())
@@ -91,8 +75,8 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void findsAMedicineByItsGenericName() throws Exception {
-        UUID medicine = medicine("Panadol", "Paracetamol", "500 mg", "tablet", true);
-        listed(pharmacy("Hillside Chemists", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
+        UUID medicine = data.medicine("Panadol", "Paracetamol", "500 mg", "tablet", true);
+        data.listed(data.pharmacy("Hillside Chemists", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
 
         search("paracetamol", "")
                 .andExpect(jsonPath("$.totalElements").value(1))
@@ -101,8 +85,8 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void doesNotTreatPercentAndUnderscoreAsWildcards() throws Exception {
-        listed(pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
-                medicine("Paracetamol", null, "500 mg", "tablet", true), "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
+                data.medicine("Paracetamol", null, "500 mg", "tablet", true), "AVAILABLE", NOW);
 
         search("%%", "").andExpect(jsonPath("$.totalElements").value(0));
         search("p_r", "").andExpect(jsonPath("$.totalElements").value(0));
@@ -110,9 +94,9 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void filtersByLocalityOrDistrictName() throws Exception {
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
-        listed(pharmacy("Hillside Chemists", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
-        listed(pharmacy("Fort Pharmacy", colombo, "APPROVED"), medicine, "AVAILABLE", NOW);
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
+        data.listed(data.pharmacy("Hillside Chemists", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Fort Pharmacy", colombo, "APPROVED"), medicine, "AVAILABLE", NOW);
 
         search("paracetamol", "peradeniya")
                 .andExpect(jsonPath("$.content[*].pharmacyName", contains("Hillside Chemists")));
@@ -128,11 +112,11 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void showsOnlyApprovedPharmacies() throws Exception {
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
-        listed(pharmacy("Approved One", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
-        listed(pharmacy("Pending One", peradeniya, "PENDING"), medicine, "AVAILABLE", NOW);
-        listed(pharmacy("Rejected One", peradeniya, "REJECTED"), medicine, "AVAILABLE", NOW);
-        listed(pharmacy("Suspended One", peradeniya, "SUSPENDED"), medicine, "AVAILABLE", NOW);
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
+        data.listed(data.pharmacy("Approved One", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Pending One", peradeniya, "PENDING"), medicine, "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Rejected One", peradeniya, "REJECTED"), medicine, "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Suspended One", peradeniya, "SUSPENDED"), medicine, "AVAILABLE", NOW);
 
         search("paracetamol", "")
                 .andExpect(jsonPath("$.content[*].pharmacyName", contains("Approved One")));
@@ -140,16 +124,16 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void hidesMedicinesThatAreNoLongerInTheCatalogue() throws Exception {
-        listed(pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
-                medicine("Paracetamol", null, "500 mg", "tablet", false), "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
+                data.medicine("Paracetamol", null, "500 mg", "tablet", false), "AVAILABLE", NOW);
 
         search("paracetamol", "").andExpect(jsonPath("$.totalElements").value(0));
     }
 
     @Test
     void returnsNoQuantitiesOrInternalFields() throws Exception {
-        listed(pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
-                medicine("Paracetamol", null, "500 mg", "tablet", true), "AVAILABLE", NOW);
+        data.listed(data.pharmacy("Hillside Chemists", peradeniya, "APPROVED"),
+                data.medicine("Paracetamol", null, "500 mg", "tablet", true), "AVAILABLE", NOW);
 
         search("paracetamol", "")
                 .andExpect(jsonPath("$.content[0].length()").value(11))
@@ -161,12 +145,12 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void appliesTheFreshnessRuleToEveryResult() throws Exception {
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
-        listed(pharmacy("Fresh Available", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(2)));
-        listed(pharmacy("Fresh Unavailable", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(2)));
-        listed(pharmacy("Exactly Seventy Two", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(72)));
-        listed(pharmacy("Just Outdated", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(72)).minusSeconds(1));
-        listed(pharmacy("Long Outdated", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofDays(30)));
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
+        data.listed(data.pharmacy("Fresh Available", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(2)));
+        data.listed(data.pharmacy("Fresh Unavailable", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(2)));
+        data.listed(data.pharmacy("Exactly Seventy Two", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(72)));
+        data.listed(data.pharmacy("Just Outdated", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(72)).minusSeconds(1));
+        data.listed(data.pharmacy("Long Outdated", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofDays(30)));
 
         search("paracetamol", "")
                 .andExpect(jsonPath("$.content[?(@.pharmacyName=='Fresh Available')].status").value("AVAILABLE"))
@@ -178,12 +162,12 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void ordersAvailableThenUnavailableThenUnknownAndNewestFirstWithinEach() throws Exception {
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
-        listed(pharmacy("Unknown Newer", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofDays(4)));
-        listed(pharmacy("Unknown Older", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofDays(9)));
-        listed(pharmacy("Unavailable", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(1)));
-        listed(pharmacy("Available Older", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(30)));
-        listed(pharmacy("Available Newer", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(3)));
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
+        data.listed(data.pharmacy("Unknown Newer", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofDays(4)));
+        data.listed(data.pharmacy("Unknown Older", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofDays(9)));
+        data.listed(data.pharmacy("Unavailable", peradeniya, "APPROVED"), medicine, "UNAVAILABLE", NOW.minus(Duration.ofHours(1)));
+        data.listed(data.pharmacy("Available Older", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(30)));
+        data.listed(data.pharmacy("Available Newer", peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(3)));
 
         search("paracetamol", "")
                 .andExpect(jsonPath("$.content[*].pharmacyName", contains(
@@ -194,9 +178,9 @@ class SearchEndpointIntegrationTest {
 
     @Test
     void paginatesInTheSameOrderAndReportsTotals() throws Exception {
-        UUID medicine = medicine("Paracetamol", null, "500 mg", "tablet", true);
+        UUID medicine = data.medicine("Paracetamol", null, "500 mg", "tablet", true);
         for (int i = 1; i <= 5; i++) {
-            listed(pharmacy("Pharmacy " + i, peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(i)));
+            data.listed(data.pharmacy("Pharmacy " + i, peradeniya, "APPROVED"), medicine, "AVAILABLE", NOW.minus(Duration.ofHours(i)));
         }
 
         mockMvc.perform(get("/api/v1/search").param("medicine", "paracetamol").param("size", "2").param("page", "0"))
@@ -272,34 +256,5 @@ class SearchEndpointIntegrationTest {
 
     private ResultActions search(String medicine, String location) throws Exception {
         return mockMvc.perform(get("/api/v1/search").param("medicine", medicine).param("location", location));
-    }
-
-    private Long locality(String district, String name) {
-        return jdbc.queryForObject(
-                "insert into locality (district_id, name) select id, ? from district where name = ? returning id",
-                Long.class, name, district);
-    }
-
-    private UUID pharmacy(String name, Long localityId, String status) {
-        boolean decided = !status.equals("PENDING");
-        return jdbc.queryForObject(
-                "insert into pharmacy (name, locality_id, address, status, registered_by, reviewed_by, reviewed_at,"
-                        + " rejection_reason) values (?, ?, '72 Peradeniya Road', ?, ?, ?, ?, ?) returning id",
-                UUID.class, name, localityId, status, userId, decided ? userId : null,
-                decided ? java.sql.Timestamp.from(NOW) : null, status.equals("REJECTED") ? "Incomplete details" : null);
-    }
-
-    private UUID medicine(String name, String generic, String strength, String form, boolean active) {
-        return jdbc.queryForObject(
-                "insert into medicine (name, generic_name, strength, dosage_form, active) values (?, ?, ?, ?, ?)"
-                        + " returning id",
-                UUID.class, name, generic, strength, form, active);
-    }
-
-    private void listed(UUID pharmacy, UUID medicine, String status, Instant confirmedAt) {
-        jdbc.update(
-                "insert into availability (pharmacy_id, medicine_id, status, last_confirmed_at, updated_by)"
-                        + " values (?, ?, ?, ?, ?)",
-                pharmacy, medicine, status, java.sql.Timestamp.from(confirmedAt), userId);
     }
 }
