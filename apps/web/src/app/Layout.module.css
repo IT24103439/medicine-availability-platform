@@ -26,6 +26,13 @@
   font-weight: 700;
 }
 
+.authError {
+  padding: var(--space-3) var(--gutter);
+  background: var(--color-tint);
+  color: var(--color-error);
+  font-weight: 700;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

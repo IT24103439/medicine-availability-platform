@@ -23,6 +23,7 @@ function safeReturnPath(state: unknown): string {
 
 export function AuthProvider({ manager, children }: AuthProviderProps) {
   const [status, setStatus] = useState<AuthStatus>(manager ? 'loading' : 'unavailable');
+  const [signInFailed, setSignInFailed] = useState(false);
   // React runs effects twice in development, and a sign-in response can only be used once.
   const callback = useRef<Promise<string> | null>(null);
 
@@ -43,7 +44,13 @@ export function AuthProvider({ manager, children }: AuthProviderProps) {
 
   const signIn = useCallback(
     async (returnTo: string) => {
-      await manager?.signinRedirect({ state: returnTo });
+      setSignInFailed(false);
+      try {
+        await manager?.signinRedirect({ state: returnTo });
+      } catch {
+        // The provider could not be reached to start sign-in. The reason is not shown to the visitor.
+        setSignInFailed(true);
+      }
     },
     [manager],
   );
@@ -81,8 +88,8 @@ export function AuthProvider({ manager, children }: AuthProviderProps) {
   }, [manager]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, signIn, signOut, completeSignIn, getAccessToken }),
-    [status, signIn, signOut, completeSignIn, getAccessToken],
+    () => ({ status, signInFailed, signIn, signOut, completeSignIn, getAccessToken }),
+    [status, signInFailed, signIn, signOut, completeSignIn, getAccessToken],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

@@ -28,6 +28,16 @@ describe('sign-in control', () => {
   });
 });
 
+describe('sign-in failure', () => {
+  it('tells the visitor when the sign-in service cannot be reached', async () => {
+    const auth = fakeAuthManager({ signinRedirect: vi.fn().mockRejectedValue(new Error('Failed to fetch')) });
+    renderRoute('/for-pharmacies', { auth });
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign-in is not available right now');
+    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
+  });
+});
+
 describe('sign-in callback page', () => {
   it('finishes the sign-in and returns to the page the person came from', async () => {
     const auth = fakeAuthManager();

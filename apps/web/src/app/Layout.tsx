@@ -1,4 +1,5 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { useAuth } from '../features/auth/useAuth';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { SignInControl } from '../features/auth/SignInControl';
 import styles from './Layout.module.css';
@@ -7,6 +8,7 @@ const isSampleMode = import.meta.env.MODE === 'sample';
 
 export function Layout() {
   const { role } = useCurrentUser();
+  const { signInFailed } = useAuth();
   return (
     <div className={styles.shell}>
       <a href="#main" className={styles.skip}>
@@ -44,6 +46,11 @@ export function Layout() {
         </nav>
       </header>
       <main id="main" tabIndex={-1} className={styles.main}>
+        {signInFailed && (
+          <p role="alert" className={styles.authError}>
+            Sign-in is not available right now. Please try again in a few minutes.
+          </p>
+        )}
         <Outlet />
       </main>
       <footer className={styles.footer}>

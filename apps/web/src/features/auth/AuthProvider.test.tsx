@@ -41,6 +41,7 @@ function Probe() {
   return (
     <div>
       <p data-testid="status">{auth.status}</p>
+      <p data-testid="failed">{String(auth.signInFailed)}</p>
       <button onClick={() => void auth.signIn('/for-pharmacies')}>sign in</button>
       <button onClick={() => void auth.signOut()}>sign out</button>
       <button onClick={() => void auth.completeSignIn().then((path) => (document.title = path))}>complete</button>
@@ -144,5 +145,18 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('signedOut'));
     expect(manager.removeUser).toHaveBeenCalled();
     expect(manager.signoutRedirect).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed start of sign-in instead of failing silently, and clears it on the next try', async () => {
+    const signinRedirect = vi.fn().mockRejectedValueOnce(new Error('discovery failed')).mockResolvedValue(undefined);
+    renderWith(fakeManager({ signinRedirect }));
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('signedOut'));
+    expect(screen.getByTestId('failed')).toHaveTextContent('false');
+
+    await userEvent.click(screen.getByText('sign in'));
+    await waitFor(() => expect(screen.getByTestId('failed')).toHaveTextContent('true'));
+
+    await userEvent.click(screen.getByText('sign in'));
+    await waitFor(() => expect(screen.getByTestId('failed')).toHaveTextContent('false'));
   });
 });

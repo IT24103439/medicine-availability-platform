@@ -5,6 +5,8 @@ export type AuthStatus = 'unavailable' | 'loading' | 'signedOut' | 'signedIn';
 
 export interface AuthContextValue {
   status: AuthStatus;
+  /** True after an attempt to start sign-in failed, for example because the provider is unreachable. */
+  signInFailed: boolean;
   /** Sends the person to the provider; they come back to `returnTo`, a path on this site. */
   signIn: (returnTo: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -18,6 +20,7 @@ const unavailable = (): Promise<never> => Promise.reject(new Error('Sign-in is n
 
 export const AuthContext = createContext<AuthContextValue>({
   status: 'unavailable',
+  signInFailed: false,
   signIn: unavailable,
   signOut: () => Promise.resolve(),
   completeSignIn: unavailable,
