@@ -9,6 +9,7 @@ import lk.medicineavailability.pharmacy.PharmacyService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,6 +28,11 @@ class PharmacyRegistrationController {
             @Valid @RequestBody PharmacyRegistrationRequest request, Principal principal) {
         MyPharmacyResponse response = pharmacyService.register(principal.getName(), request);
         return ResponseEntity.created(URI.create("/api/v1/me/pharmacy")).body(response);
+    }
+
+    @PutMapping("/api/v1/me/pharmacy")
+    MyPharmacyResponse update(@Valid @RequestBody PharmacyRegistrationRequest request, Principal principal) {
+        return pharmacyService.updateOwn(principal.getName(), request);
     }
 
     @GetMapping("/api/v1/me/pharmacy")

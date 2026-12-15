@@ -36,4 +36,12 @@ class PharmacyStatusTest {
         assertThat(REJECTED.canMoveTo(APPROVED)).isTrue();
         assertThat(Set.of(PENDING, REJECTED, SUSPENDED)).noneMatch(REJECTED::canMoveTo);
     }
+
+    @Test
+    void theOwnerMayEditOnlyWhilePendingOrAfterARejection() {
+        assertThat(PENDING.ownerMayEdit()).isTrue();
+        assertThat(REJECTED.ownerMayEdit()).isTrue();
+        assertThat(APPROVED.ownerMayEdit()).isFalse();
+        assertThat(SUSPENDED.ownerMayEdit()).isFalse();
+    }
 }

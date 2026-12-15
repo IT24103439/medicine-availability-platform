@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -118,6 +119,8 @@ class PharmacyRegistrationIntegrationTest {
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.name").value("Hillside Chemists"))
                 .andExpect(jsonPath("$.localityId").value(locality))
+                .andExpect(jsonPath("$.localityName").value("Peradeniya"))
+                .andExpect(jsonPath("$.districtName").value("Kandy"))
                 .andExpect(jsonPath("$.address").value("12 Temple Road, Peradeniya"))
                 .andExpect(jsonPath("$.phone").value("0812345678"))
                 .andExpect(jsonPath("$.status").value("PENDING"))
@@ -291,5 +294,100 @@ class PharmacyRegistrationIntegrationTest {
         mockMvc.perform(get("/api/v1/me/pharmacy").with(signedInAs("person-1")))
                 .andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.rejectionReason").value("Licence not shown"));
+    }
+
+    // Editing and resubmitting
+
+    private ResultActions edit(String subject, String json) throws Exception {
+        ResultActions result = mockMvc.perform(put("/api/v1/me/pharmacy")
+                .with(signedInAs(subject))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+        entityManager.flush();
+        entityManager.clear();
+        return result;
+    }
+
+    private String changedBody() {
+        return body("  Hillside Pharmacy  ", locality, " 14 Temple Road ", "0771234567");
+    }
+
+    private void decide(String status, String reason) {
+        jdbc.update("insert into app_user (subject, role) values ('admin-1', 'ADMIN') on conflict do nothing");
+        jdbc.update(
+                "update pharmacy set status = ?, rejection_reason = ?, reviewed_by = (select id from app_user where subject = 'admin-1'),"
+                        + " reviewed_at = now()",
+                status, reason);
+        entityManager.clear();
+    }
+
+    @Test
+    void resubmitsARejectedPharmacyForReviewWithTheCorrectedDetails() throws Exception {
+        register("person-1", validBody()).andExpect(status().isCreated());
+        decide("REJECTED", "Address incomplete");
+
+        edit("person-1", changedBody())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.name").value("Hillside Pharmacy"))
+                .andExpect(jsonPath("$.rejectionReason").doesNotExist());
+
+        Map<String, Object> row = jdbc.queryForMap("select * from pharmacy");
+        assertThat(row.get("status")).isEqualTo("PENDING");
+        assertThat(row.get("address")).isEqualTo("14 Temple Road");
+        assertThat(row.get("phone")).isEqualTo("0771234567");
+        assertThat(row.get("rejection_reason")).isNull();
+        assertThat(row.get("reviewed_by")).isNull();
+        assertThat(row.get("reviewed_at")).isNull();
+    }
+
+    @Test
+    void letsAPendingRegistrationBeCorrectedWhileItWaits() throws Exception {
+        register("person-1", validBody()).andExpect(status().isCreated());
+
+        edit("person-1", changedBody()).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING"));
+        assertThat(jdbc.queryForObject("select name from pharmacy", String.class)).isEqualTo("Hillside Pharmacy");
+    }
+
+    @Test
+    void doesNotLetAnApprovedOrSuspendedPharmacyBeChangedThisWay() throws Exception {
+        register("person-1", validBody()).andExpect(status().isCreated());
+        for (String status : new String[] {"APPROVED", "SUSPENDED"}) {
+            decide(status, null);
+            edit("person-1", changedBody())
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("PHARMACY_NOT_EDITABLE"));
+            assertThat(jdbc.queryForObject("select name from pharmacy", String.class)).isEqualTo("Hillside Chemists");
+            assertThat(jdbc.queryForObject("select status from pharmacy", String.class)).isEqualTo(status);
+        }
+    }
+
+    @Test
+    void refusesToEditWithoutAPharmacyOrAToken() throws Exception {
+        edit("person-1", changedBody())
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PHARMACY_NOT_REGISTERED"));
+        mockMvc.perform(put("/api/v1/me/pharmacy").contentType(MediaType.APPLICATION_JSON).content(changedBody()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refusesAnAdministratorAndNeverTouchesAnotherPersonsPharmacy() throws Exception {
+        register("person-1", validBody()).andExpect(status().isCreated());
+        jdbc.update("insert into app_user (subject, role) values ('admin-1', 'ADMIN')");
+
+        edit("admin-1", changedBody()).andExpect(status().isForbidden());
+        edit("person-2", changedBody()).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select name from pharmacy", String.class)).isEqualTo("Hillside Chemists");
+    }
+
+    @Test
+    void validatesAnEditLikeARegistration() throws Exception {
+        register("person-1", validBody()).andExpect(status().isCreated());
+        edit("person-1", body("X", locality, "12 Temple Road", null)).andExpect(status().isBadRequest());
+        edit("person-1", body("Hillside", 999999, "12 Temple Road", null))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("LOCALITY_NOT_FOUND"));
+        assertThat(jdbc.queryForObject("select name from pharmacy", String.class)).isEqualTo("Hillside Chemists");
     }
 }

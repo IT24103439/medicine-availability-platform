@@ -1,9 +1,11 @@
 package lk.medicineavailability.pharmacy;
 
+import java.util.List;
 import java.util.UUID;
 import lk.medicineavailability.identity.IdentityService;
 import lk.medicineavailability.identity.Role;
 import lk.medicineavailability.identity.UserAccount;
+import lk.medicineavailability.location.LocalityResponse;
 import lk.medicineavailability.location.LocationService;
 import lk.medicineavailability.platform.ConflictException;
 import lk.medicineavailability.platform.ForbiddenException;
@@ -68,24 +70,55 @@ public class PharmacyService {
         return toResponse(pharmacy);
     }
 
+    /**
+     * The owner's corrections. A rejected registration returns to PENDING for another review; one that
+     * is already approved or suspended is not changed this way.
+     */
+    @Transactional
+    public MyPharmacyResponse updateOwn(String subject, PharmacyRegistrationRequest request) {
+        UserAccount user = identityService.findBySubject(subject).orElseThrow(PharmacyService::notRegistered);
+        if (user.role() != Role.PHARMACY_STAFF) {
+            throw new ForbiddenException("FORBIDDEN", "Only pharmacy staff can change a pharmacy.");
+        }
+        Pharmacy pharmacy = staff.findById(user.id()).map(PharmacyStaff::getPharmacy).orElseThrow(PharmacyService::notRegistered);
+        if (!pharmacy.getStatus().ownerMayEdit()) {
+            throw new ConflictException("PHARMACY_NOT_EDITABLE", "This pharmacy can no longer be changed here.");
+        }
+        if (!locationService.localityExists(request.localityId())) {
+            throw new NotFoundException("LOCALITY_NOT_FOUND", "Locality not found.");
+        }
+        pharmacy.resubmit(
+                request.name().trim(), request.localityId(), request.address().trim(), blankToNull(request.phone()));
+        return toResponse(repository.saveAndFlush(pharmacy));
+    }
+
     /** The pharmacy this person manages. Another person's pharmacy can never be reached from here. */
     @Transactional(readOnly = true)
     public MyPharmacyResponse findOwn(String subject) {
         return identityService.findBySubject(subject)
                 .flatMap(user -> staff.findById(user.id()))
                 .map(link -> toResponse(link.getPharmacy()))
-                .orElseThrow(() -> new NotFoundException("PHARMACY_NOT_REGISTERED", "You have not registered a pharmacy."));
+                .orElseThrow(PharmacyService::notRegistered);
+    }
+
+    private static NotFoundException notRegistered() {
+        return new NotFoundException("PHARMACY_NOT_REGISTERED", "You have not registered a pharmacy.");
     }
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
-    private static MyPharmacyResponse toResponse(Pharmacy pharmacy) {
+    private MyPharmacyResponse toResponse(Pharmacy pharmacy) {
+        LocalityResponse town = locationService.findLocalities(List.of(pharmacy.getLocalityId())).stream()
+                .findFirst()
+                .orElse(null);
         return new MyPharmacyResponse(
                 pharmacy.getId(),
                 pharmacy.getName(),
                 pharmacy.getLocalityId(),
+                town == null ? null : town.name(),
+                town == null ? null : town.districtName(),
                 pharmacy.getAddress(),
                 pharmacy.getPhone(),
                 pharmacy.getStatus(),

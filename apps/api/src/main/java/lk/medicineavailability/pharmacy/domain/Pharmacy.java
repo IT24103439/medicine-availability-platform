@@ -91,6 +91,18 @@ public class Pharmacy {
         this.rejectionReason = decision == PharmacyStatus.REJECTED ? reason : null;
     }
 
+    /** The owner's corrected details. The registration goes back to PENDING and any earlier decision is cleared. */
+    public void resubmit(String name, Long localityId, String address, String phone) {
+        this.name = name;
+        this.localityId = localityId;
+        this.address = address;
+        this.phone = phone;
+        this.status = PharmacyStatus.PENDING;
+        this.reviewedBy = null;
+        this.reviewedAt = null;
+        this.rejectionReason = null;
+    }
+
     public UUID getId() {
         return id;
     }

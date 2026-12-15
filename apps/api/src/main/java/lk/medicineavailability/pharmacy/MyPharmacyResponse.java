@@ -8,6 +8,8 @@ public record MyPharmacyResponse(
         UUID id,
         String name,
         Long localityId,
+        String localityName,
+        String districtName,
         String address,
         String phone,
         PharmacyStatus status,

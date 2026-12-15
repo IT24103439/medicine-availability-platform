@@ -7,6 +7,11 @@ public enum PharmacyStatus {
     REJECTED,
     SUSPENDED;
 
+    /** The owner may correct details while the registration waits or after it was rejected, not once it is decided. */
+    public boolean ownerMayEdit() {
+        return this == PENDING || this == REJECTED;
+    }
+
     /**
      * The decisions an administrator may take. A new registration is approved or rejected, an approved
      * pharmacy can be suspended, and a suspended or rejected one can be approved again.
