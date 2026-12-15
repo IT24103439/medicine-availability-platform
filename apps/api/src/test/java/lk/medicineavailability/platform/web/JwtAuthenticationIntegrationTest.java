@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -98,6 +99,19 @@ class JwtAuthenticationIntegrationTest {
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(header().exists("X-Request-Id"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
+
+    @Test
+    void acceptsAnAccessTokenTypedAsAtJwt() throws Exception {
+        // RFC 9068 access tokens, such as those from WSO2 Identity Server, carry the type at+jwt.
+        mockMvc.perform(get("/api/v1/probe").header("Authorization", bearer(typedToken("at+jwt"))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectsATokenWithAnUnexpectedType() throws Exception {
+        mockMvc.perform(get("/api/v1/probe").header("Authorization", bearer(typedToken("secevent+jwt"))))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -260,6 +274,17 @@ class JwtAuthenticationIntegrationTest {
 
     private static String token(JWTClaimsSet.Builder claims) throws JOSEException {
         return sign(claims, SIGNING_KEY);
+    }
+
+    private static String typedToken(String type) throws JOSEException {
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256)
+                        .type(new JOSEObjectType(type))
+                        .keyID(SIGNING_KEY.getKeyID())
+                        .build(),
+                claims().build());
+        jwt.sign(new RSASSASigner(SIGNING_KEY));
+        return jwt.serialize();
     }
 
     private static String sign(JWTClaimsSet.Builder claims, RSAKey key) throws JOSEException {

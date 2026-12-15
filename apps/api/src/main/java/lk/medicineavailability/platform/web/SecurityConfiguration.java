@@ -1,5 +1,7 @@
 package lk.medicineavailability.platform.web;
 
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
 import lk.medicineavailability.identity.IdentityAuthenticationConverter;
 import lk.medicineavailability.platform.AppProperties;
 import org.springframework.context.annotation.Bean;
@@ -54,6 +56,9 @@ class SecurityConfiguration {
         AppProperties.Security security = properties.security();
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(security.jwksUri())
                 .jwsAlgorithm(SignatureAlgorithm.RS256)
+                // Providers that follow RFC 9068 type their access tokens "at+jwt"; the default accepts only "JWT".
+                .jwtProcessorCustomizer(processor -> processor.setJWSTypeVerifier(
+                        new DefaultJOSEObjectTypeVerifier<>(JOSEObjectType.JWT, new JOSEObjectType("at+jwt"), null)))
                 .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(security.issuer()),
