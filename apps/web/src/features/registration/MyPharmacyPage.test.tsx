@@ -8,6 +8,8 @@ const MINE = {
   id: 'ph-1',
   name: 'Hillside Chemists',
   localityId: 7,
+  localityName: 'Gampola',
+  districtName: 'Kandy',
   address: '12 Temple Road',
   phone: '0812345678',
   status: 'PENDING',
@@ -29,6 +31,7 @@ const KANDY_TOWNS = {
 interface Api {
   mine?: () => Response;
   register?: (body: Record<string, unknown>) => Response;
+  update?: (body: Record<string, unknown>) => Response;
   localities?: () => Response;
 }
 
@@ -37,12 +40,18 @@ function problem(status: number, code: string) {
 }
 
 /** Records every request so tests can check what was sent and with which credentials. */
-function api({ mine = () => problem(404, 'PHARMACY_NOT_REGISTERED'), register, localities }: Api = {}) {
+function api({ mine = () => problem(404, 'PHARMACY_NOT_REGISTERED'), register, update, localities }: Api = {}) {
   const posted: Record<string, unknown>[] = [];
+  const updated: Record<string, unknown>[] = [];
   const headers: Record<string, string[]> = {};
   const spy = mockFetch((url, init) => {
     const sent = (init?.headers ?? {}) as Record<string, string>;
     (headers[url.pathname] ??= []).push(sent.Authorization ?? '');
+    if (url.pathname === '/api/v1/me/pharmacy' && init?.method === 'PUT') {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      updated.push(body);
+      return update ? update(body) : jsonResponse({ ...MINE, ...body, status: 'PENDING', rejectionReason: null });
+    }
     if (url.pathname === '/api/v1/me/pharmacy') {
       return mine();
     }
@@ -56,7 +65,7 @@ function api({ mine = () => problem(404, 'PHARMACY_NOT_REGISTERED'), register, l
     }
     return problem(404, 'NOT_FOUND');
   });
-  return { spy, posted, headers };
+  return { spy, posted, updated, headers };
 }
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>, overrides: { name?: string; address?: string; phone?: string } = {}) {
@@ -244,5 +253,62 @@ describe('MyPharmacyPage', () => {
     renderRoute('/for-pharmacies');
     const link = await screen.findByRole('link', { name: 'Register or check your pharmacy' });
     expect(link).toHaveAttribute('href', '/my-pharmacy');
+  });
+
+  it('shows the town on the status card', async () => {
+    api({ mine: () => jsonResponse(MINE) });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    expect(await screen.findByText('Gampola, Kandy')).toBeInTheDocument();
+  });
+
+  it('offers no edit once the pharmacy is approved or suspended', async () => {
+    api({ mine: () => jsonResponse({ ...MINE, status: 'APPROVED' }) });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    await screen.findByRole('heading', { name: 'Approved and listed' });
+    expect(screen.queryByRole('button', { name: /Edit|resubmit/i })).not.toBeInTheDocument();
+  });
+
+  it('lets a rejected pharmacy be corrected and sent for review again', async () => {
+    const { updated, headers } = api({
+      mine: () => jsonResponse({ ...MINE, status: 'REJECTED', rejectionReason: 'Address incomplete' }),
+    });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit and resubmit' }));
+
+    expect(screen.getByRole('heading', { name: 'Edit your pharmacy' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Pharmacy name')).toHaveValue('Hillside Chemists');
+    expect(screen.getByLabelText('District')).toHaveValue('Kandy');
+    await waitFor(() => expect(screen.getByLabelText('Town or city')).toHaveValue('7'));
+    expect(screen.getByLabelText('Address')).toHaveValue('12 Temple Road');
+    expect(screen.getByLabelText(/Phone/)).toHaveValue('0812345678');
+
+    const address = screen.getByLabelText('Address');
+    await user.clear(address);
+    await user.type(address, '14 Temple Road, Gampola');
+    await user.click(screen.getByRole('button', { name: 'Resubmit for review' }));
+
+    expect(await screen.findByRole('heading', { name: 'Waiting for approval' })).toBeInTheDocument();
+    expect(updated).toEqual([{ name: 'Hillside Chemists', localityId: 7, address: '14 Temple Road, Gampola', phone: '0812345678' }]);
+    expect(headers['/api/v1/me/pharmacy']).toContain('Bearer token-123');
+  });
+
+  it('lets the person leave the edit form without changing anything', async () => {
+    const { updated } = api({ mine: () => jsonResponse(MINE) });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('heading', { name: 'Waiting for approval' })).toBeInTheDocument();
+    expect(updated).toHaveLength(0);
+  });
+
+  it('explains when the pharmacy can no longer be edited', async () => {
+    api({ mine: () => jsonResponse(MINE), update: () => problem(409, 'PHARMACY_NOT_EDITABLE') });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('can no longer be changed');
   });
 });

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
+import { useAccessToken } from '../auth/useAccessToken';
 import { useSlowStart } from '../../shared/api/useSlowStart';
 import { LoadingPanel, MessagePanel } from '../../shared/ui/StatePanel';
 import controls from '../../shared/ui/controls.module.css';
@@ -63,16 +64,10 @@ function Content() {
 }
 
 function SignedInContent() {
-  const { getAccessToken, signIn } = useAuth();
+  const { signIn } = useAuth();
+  const getToken = useAccessToken();
   const queryClient = useQueryClient();
-
-  const getToken = useCallback(async () => {
-    const token = await getAccessToken();
-    if (!token) {
-      throw new ApiError(401, 'UNAUTHENTICATED', 'The sign-in has expired.');
-    }
-    return token;
-  }, [getAccessToken]);
+  const [editing, setEditing] = useState(false);
 
   const query = useQuery({
     queryKey: QUERY_KEY,
@@ -80,21 +75,25 @@ function SignedInContent() {
   });
   const isSlow = useSlowStart(query.isPending);
 
+  function saved(pharmacy: MyPharmacy) {
+    queryClient.setQueryData(QUERY_KEY, pharmacy);
+    setEditing(false);
+  }
+
   if (query.isPending) {
     return <LoadingPanel isSlow={isSlow} what="your pharmacy" />;
   }
   if (query.data) {
-    return <PharmacyStatusCard pharmacy={query.data} />;
+    return editing ? (
+      <RegistrationForm getToken={getToken} onSaved={saved} existing={query.data} onCancel={() => setEditing(false)} />
+    ) : (
+      <PharmacyStatusCard pharmacy={query.data} onEdit={() => setEditing(true)} />
+    );
   }
 
   const error = query.error;
   if (error instanceof ApiError && error.status === 404) {
-    return (
-      <RegistrationForm
-        getToken={getToken}
-        onRegistered={(pharmacy: MyPharmacy) => queryClient.setQueryData(QUERY_KEY, pharmacy)}
-      />
-    );
+    return <RegistrationForm getToken={getToken} onSaved={saved} />;
   }
   if (error instanceof ApiError && error.status === 401) {
     return (

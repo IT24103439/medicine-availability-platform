@@ -127,14 +127,23 @@ export async function apiGet<T>(
   return (await response.json()) as T;
 }
 
-/** Posts JSON to an endpoint that answers with a body, such as a create that returns the new record. */
-export async function apiPostJson<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
+async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown, accessToken?: string): Promise<T> {
   const response = await send(buildUrl(path), {
-    method: 'POST',
+    method,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...authorization(accessToken) },
-    body: JSON.stringify(body),
+    // A decision such as "approve" has no body.
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   return (await response.json()) as T;
+}
+
+/** Posts JSON to an endpoint that answers with a body, such as a create that returns the new record. */
+export function apiPostJson<T>(path: string, body?: unknown, accessToken?: string): Promise<T> {
+  return sendJson<T>('POST', path, body, accessToken);
+}
+
+export function apiPutJson<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
+  return sendJson<T>('PUT', path, body, accessToken);
 }
 
 export async function apiPost(path: string, body: unknown): Promise<void> {

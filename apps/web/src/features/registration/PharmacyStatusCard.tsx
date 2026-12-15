@@ -1,3 +1,4 @@
+import controls from '../../shared/ui/controls.module.css';
 import type { MyPharmacy, PharmacyReviewStatus } from './registrationApi';
 import styles from './MyPharmacyPage.module.css';
 
@@ -21,7 +22,7 @@ const SUMMARY: Record<PharmacyReviewStatus, { title: string; text: string }> = {
 };
 
 /** What the person's registration looks like to them. The public never sees pending or rejected pharmacies. */
-export function PharmacyStatusCard({ pharmacy }: { pharmacy: MyPharmacy }) {
+export function PharmacyStatusCard({ pharmacy, onEdit }: { pharmacy: MyPharmacy; onEdit: () => void }) {
   const summary = SUMMARY[pharmacy.status];
   return (
     <section className={styles.card} aria-labelledby="pharmacy-status-heading">
@@ -38,8 +39,16 @@ export function PharmacyStatusCard({ pharmacy }: { pharmacy: MyPharmacy }) {
       <div className={styles.details}>
         <p className={styles.detailName}>{pharmacy.name}</p>
         <p>{pharmacy.address}</p>
+        {pharmacy.localityName && (
+          <p>{pharmacy.districtName ? `${pharmacy.localityName}, ${pharmacy.districtName}` : pharmacy.localityName}</p>
+        )}
         {pharmacy.phone && <p>{pharmacy.phone}</p>}
       </div>
+      {(pharmacy.status === 'PENDING' || pharmacy.status === 'REJECTED') && (
+        <button type="button" className={`${controls.secondary} ${styles.submit}`} onClick={onEdit}>
+          {pharmacy.status === 'REJECTED' ? 'Edit and resubmit' : 'Edit details'}
+        </button>
+      )}
     </section>
   );
 }

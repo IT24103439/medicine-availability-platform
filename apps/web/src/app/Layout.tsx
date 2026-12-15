@@ -1,10 +1,12 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { SignInControl } from '../features/auth/SignInControl';
 import styles from './Layout.module.css';
 
 const isSampleMode = import.meta.env.MODE === 'sample';
 
 export function Layout() {
+  const { role } = useCurrentUser();
   return (
     <div className={styles.shell}>
       <a href="#main" className={styles.skip}>
@@ -28,6 +30,16 @@ export function Layout() {
           >
             For pharmacies
           </NavLink>
+          {role === 'ADMIN' && (
+            <NavLink to="/admin/pharmacies" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}>
+              Administration
+            </NavLink>
+          )}
+          {role !== undefined && role !== 'ADMIN' && (
+            <NavLink to="/my-pharmacy" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}>
+              My pharmacy
+            </NavLink>
+          )}
           <SignInControl />
         </nav>
       </header>

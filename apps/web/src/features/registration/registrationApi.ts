@@ -1,4 +1,4 @@
-import { apiGet, apiPostJson } from '../../shared/api/client';
+import { apiGet, apiPostJson, apiPutJson } from '../../shared/api/client';
 import type { Page } from '../../shared/api/client';
 
 export const NAME_MAX_LENGTH = 150;
@@ -12,6 +12,8 @@ export interface MyPharmacy {
   id: string;
   name: string;
   localityId: number;
+  localityName: string | null;
+  districtName: string | null;
   address: string;
   phone: string | null;
   status: PharmacyReviewStatus;
@@ -38,6 +40,10 @@ export function getMyPharmacy(accessToken: string, signal?: AbortSignal): Promis
 
 export function registerPharmacy(accessToken: string, request: RegistrationRequest): Promise<MyPharmacy> {
   return apiPostJson<MyPharmacy>('/api/v1/pharmacies', request, accessToken);
+}
+
+export function updatePharmacy(accessToken: string, request: RegistrationRequest): Promise<MyPharmacy> {
+  return apiPutJson<MyPharmacy>('/api/v1/me/pharmacy', request, accessToken);
 }
 
 /** Towns are public, so no token is sent. 100 is the most the server returns per page. */

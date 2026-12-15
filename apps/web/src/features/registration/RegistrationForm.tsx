@@ -10,13 +10,17 @@ import {
   PHONE_PATTERN,
   getLocalities,
   registerPharmacy,
+  updatePharmacy,
 } from './registrationApi';
 import type { MyPharmacy } from './registrationApi';
 import styles from './MyPharmacyPage.module.css';
 
 interface RegistrationFormProps {
   getToken: () => Promise<string>;
-  onRegistered: (pharmacy: MyPharmacy) => void;
+  onSaved: (pharmacy: MyPharmacy) => void;
+  /** Present when correcting an existing registration instead of making a new one. */
+  existing?: MyPharmacy;
+  onCancel?: () => void;
 }
 
 type FieldName = 'name' | 'district' | 'town' | 'address' | 'phone';
@@ -44,6 +48,9 @@ function validate(values: { name: string; district: string; town: string; addres
 
 function submitErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.status === 409 && error.code === 'PHARMACY_NOT_EDITABLE') {
+      return 'This pharmacy can no longer be changed here. Reload the page to see its current state.';
+    }
     if (error.status === 409) {
       return 'You have already registered a pharmacy. Reload this page to see it.';
     }
@@ -60,13 +67,13 @@ function submitErrorMessage(error: unknown): string {
   return 'The registration could not be sent. Please try again.';
 }
 
-export function RegistrationForm({ getToken, onRegistered }: RegistrationFormProps) {
+export function RegistrationForm({ getToken, onSaved, existing, onCancel }: RegistrationFormProps) {
   const id = useId();
-  const [name, setName] = useState('');
-  const [district, setDistrict] = useState('');
-  const [town, setTown] = useState('');
-  const [address, setAddress] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(existing?.name ?? '');
+  const [district, setDistrict] = useState(existing?.districtName ?? '');
+  const [town, setTown] = useState(existing ? String(existing.localityId) : '');
+  const [address, setAddress] = useState(existing?.address ?? '');
+  const [phone, setPhone] = useState(existing?.phone ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const towns = useQuery({
@@ -76,8 +83,9 @@ export function RegistrationForm({ getToken, onRegistered }: RegistrationFormPro
   });
 
   const mutation = useMutation({
-    mutationFn: async (request: Parameters<typeof registerPharmacy>[1]) => registerPharmacy(await getToken(), request),
-    onSuccess: onRegistered,
+    mutationFn: async (request: Parameters<typeof registerPharmacy>[1]) =>
+      (existing ? updatePharmacy : registerPharmacy)(await getToken(), request),
+    onSuccess: onSaved,
   });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -118,12 +126,17 @@ export function RegistrationForm({ getToken, onRegistered }: RegistrationFormPro
   const townField = field('town');
   const addressField = field('address');
   const phoneField = field('phone');
+  const submitLabel = !existing ? 'Register pharmacy' : existing.status === 'REJECTED' ? 'Resubmit for review' : 'Save changes';
   const noTowns = towns.isSuccess && towns.data.content.length === 0;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.cardTitle}>Register your pharmacy</h2>
-      <p>One account manages one pharmacy. An administrator checks every registration before it appears in search.</p>
+      <h2 className={styles.cardTitle}>{existing ? 'Edit your pharmacy' : 'Register your pharmacy'}</h2>
+      <p>
+        {existing?.status === 'REJECTED'
+          ? 'Correct the details and send them again. An administrator will review the registration again.'
+          : 'One account manages one pharmacy. An administrator checks every registration before it appears in search.'}
+      </p>
 
       <div className={controls.field}>
         <label className={controls.fieldLabel} htmlFor={`${id}-name`}>
@@ -242,9 +255,16 @@ export function RegistrationForm({ getToken, onRegistered }: RegistrationFormPro
         </p>
       )}
 
-      <button type="submit" className={`${controls.primary} ${styles.submit}`} disabled={mutation.isPending}>
-        {mutation.isPending ? 'Registering' : 'Register pharmacy'}
-      </button>
+      <div className={styles.actions}>
+        <button type="submit" className={controls.primary} disabled={mutation.isPending}>
+          {mutation.isPending ? 'Sending' : submitLabel}
+        </button>
+        {existing && onCancel && (
+          <button type="button" className={controls.secondary} onClick={onCancel} disabled={mutation.isPending}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

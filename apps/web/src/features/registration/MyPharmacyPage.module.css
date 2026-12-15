@@ -49,6 +49,12 @@
   justify-self: start;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .card {
   display: grid;
   gap: var(--space-3);
