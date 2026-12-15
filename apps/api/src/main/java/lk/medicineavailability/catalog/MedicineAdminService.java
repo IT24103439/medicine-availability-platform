@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class MedicineAdminService {
 
     private static final Sort NAME_ORDER = Sort.by(Sort.Order.asc("name").ignoreCase(), Sort.Order.asc("id"));
-    private static final String ESCAPE = "\\";
 
     private final MedicineRepository repository;
     private final IdentityService identityService;
@@ -41,9 +40,9 @@ public class MedicineAdminService {
     public PageResponse<MedicineResponse> list(String subject, String query, Boolean active, int page, int size) {
         requireAdmin(subject);
         List<Boolean> states = active == null ? List.of(true, false) : List.of(active);
-        Page<Medicine> result = repository.search(likePattern(query), states, PageRequest.of(page, size, NAME_ORDER));
+        Page<Medicine> result = repository.search(CatalogService.likePattern(query), states, PageRequest.of(page, size, NAME_ORDER));
         return PageResponse.of(
-                result.stream().map(MedicineAdminService::toResponse).toList(), page, size, result.getTotalElements());
+                result.stream().map(CatalogService::toResponse).toList(), page, size, result.getTotalElements());
     }
 
     @Transactional
@@ -55,7 +54,7 @@ public class MedicineAdminService {
                 blankToNull(request.strength()),
                 blankToNull(request.dosageForm()));
         requireUniqueIdentity(medicine.getName(), medicine.getStrength(), medicine.getDosageForm(), null);
-        return toResponse(repository.saveAndFlush(medicine));
+        return CatalogService.toResponse(repository.saveAndFlush(medicine));
     }
 
     @Transactional
@@ -68,7 +67,7 @@ public class MedicineAdminService {
         // Checked before the entity changes: the query would otherwise flush the change and hit the index first.
         requireUniqueIdentity(name, strength, dosageForm, medicineId);
         medicine.change(name, blankToNull(request.genericName()), strength, dosageForm);
-        return toResponse(repository.saveAndFlush(medicine));
+        return CatalogService.toResponse(repository.saveAndFlush(medicine));
     }
 
     @Transactional
@@ -85,7 +84,7 @@ public class MedicineAdminService {
         requireAdmin(subject);
         Medicine medicine = find(medicineId);
         medicine.setActive(active);
-        return toResponse(repository.saveAndFlush(medicine));
+        return CatalogService.toResponse(repository.saveAndFlush(medicine));
     }
 
     private Medicine find(UUID medicineId) {
@@ -111,28 +110,11 @@ public class MedicineAdminService {
                 .orElseThrow(() -> new ForbiddenException("FORBIDDEN", "Only administrators can do this."));
     }
 
-    private static String likePattern(String query) {
-        String term = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        String escaped = term.replace(ESCAPE, ESCAPE + ESCAPE).replace("%", ESCAPE + "%").replace("_", ESCAPE + "_");
-        return "%" + escaped + "%";
-    }
-
     private static String lower(String value) {
         return value == null ? "" : value.toLowerCase(Locale.ROOT);
     }
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
-    }
-
-    private static MedicineResponse toResponse(Medicine medicine) {
-        return new MedicineResponse(
-                medicine.getId(),
-                medicine.getName(),
-                medicine.getGenericName(),
-                medicine.getStrength(),
-                medicine.getDosageForm(),
-                medicine.isActive(),
-                medicine.getCreatedAt());
     }
 }

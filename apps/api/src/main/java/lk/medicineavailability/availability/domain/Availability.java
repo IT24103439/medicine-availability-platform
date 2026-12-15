@@ -41,6 +41,13 @@ public class Availability {
         this.updatedBy = updatedBy;
     }
 
+    /** Records a confirmation: the status the pharmacy states now, as of {@code at}. */
+    public void confirm(AvailabilityStatus status, Instant at, Long userId) {
+        this.status = status;
+        this.lastConfirmedAt = at;
+        this.updatedBy = userId;
+    }
+
     public AvailabilityId getId() {
         return id;
     }

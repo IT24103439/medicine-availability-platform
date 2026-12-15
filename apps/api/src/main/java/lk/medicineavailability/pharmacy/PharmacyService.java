@@ -101,6 +101,23 @@ public class PharmacyService {
                 .orElseThrow(PharmacyService::notRegistered);
     }
 
+    /**
+     * The approved pharmacy this staff member manages. Other modules call this before changing anything
+     * on the pharmacy's behalf, so the pharmacy comes from the signed-in person and never from the client.
+     */
+    @Transactional(readOnly = true)
+    public ManagedPharmacy requireOwnApproved(String subject) {
+        UserAccount user = identityService.findBySubject(subject).orElseThrow(PharmacyService::notRegistered);
+        if (user.role() != Role.PHARMACY_STAFF) {
+            throw new ForbiddenException("FORBIDDEN", "Only pharmacy staff can do this.");
+        }
+        Pharmacy pharmacy = staff.findById(user.id()).map(PharmacyStaff::getPharmacy).orElseThrow(PharmacyService::notRegistered);
+        if (pharmacy.getStatus() != PharmacyStatus.APPROVED) {
+            throw new ConflictException("PHARMACY_NOT_APPROVED", "This pharmacy has not been approved.");
+        }
+        return new ManagedPharmacy(pharmacy.getId(), user.id());
+    }
+
     private static NotFoundException notRegistered() {
         return new NotFoundException("PHARMACY_NOT_REGISTERED", "You have not registered a pharmacy.");
     }
