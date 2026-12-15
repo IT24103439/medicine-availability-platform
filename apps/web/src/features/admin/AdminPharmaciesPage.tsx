@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { useSlowStart } from '../../shared/api/useSlowStart';
 import { LoadingPanel, MessagePanel } from '../../shared/ui/StatePanel';
 import controls from '../../shared/ui/controls.module.css';
 import { useAccessToken } from '../auth/useAccessToken';
-import { useAuth } from '../auth/useAuth';
-import { useCurrentUser } from '../auth/useCurrentUser';
 import {
   REASON_MAX_LENGTH,
   REASON_MIN_LENGTH,
@@ -17,9 +15,9 @@ import {
   suspendPharmacy,
 } from './adminApi';
 import type { AdminPharmacy, ReviewStatus } from './adminApi';
+import { AdminShell, NotAdministrator } from './AdminShell';
 import styles from './AdminPharmaciesPage.module.css';
 
-const PATH = '/admin/pharmacies';
 const LIST_KEY = 'admin-pharmacies';
 
 const FILTERS: { value: ReviewStatus | 'ALL'; label: string }[] = [
@@ -33,63 +31,16 @@ const FILTERS: { value: ReviewStatus | 'ALL'; label: string }[] = [
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export function AdminPharmaciesPage() {
-  useEffect(() => {
-    document.title = 'Review pharmacies | Medicine Availability Finder';
-  }, []);
-
   return (
-    <>
-      <section className={styles.band} aria-labelledby="admin-heading">
-        <div className={styles.bandInner}>
-          <h1 id="admin-heading" className={styles.heading}>
-            Review pharmacies
-          </h1>
-          <p className={styles.lede}>Approve registrations before they appear in search, and suspend a pharmacy when needed.</p>
-        </div>
-      </section>
-      <div className={styles.body}>
-        <Gate />
-      </div>
-    </>
+    <AdminShell
+      title="Review pharmacies"
+      lede="Approve registrations before they appear in search, and suspend a pharmacy when needed."
+      path="/admin/pharmacies"
+      signInTitle="Sign in to review pharmacies"
+    >
+      <ReviewList />
+    </AdminShell>
   );
-}
-
-function NotAdministrator() {
-  return (
-    <MessagePanel title="This page is for administrators">
-      <p>Your account does not have administrator access.</p>
-    </MessagePanel>
-  );
-}
-
-/** Shows the review list only to an administrator. The server checks the role again on every request. */
-function Gate() {
-  const { status, signIn } = useAuth();
-  const user = useCurrentUser();
-
-  if (status === 'unavailable') {
-    return (
-      <MessagePanel title="Administrator sign-in is not available yet">
-        <p>Sign-in is not set up for this site.</p>
-      </MessagePanel>
-    );
-  }
-  if (status === 'loading' || (status === 'signedIn' && user.isPending && !user.isError)) {
-    return <LoadingPanel isSlow={false} what="your account" />;
-  }
-  if (status === 'signedOut') {
-    return (
-      <MessagePanel title="Sign in to review pharmacies">
-        <button type="button" className={controls.primary} onClick={() => void signIn(PATH)}>
-          Sign in to continue
-        </button>
-      </MessagePanel>
-    );
-  }
-  if (user.isError) {
-    return <MessagePanel tone="error" title="Your account could not be checked" />;
-  }
-  return user.role === 'ADMIN' ? <ReviewList /> : <NotAdministrator />;
 }
 
 function ReviewList() {

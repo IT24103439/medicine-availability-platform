@@ -1,0 +1,51 @@
+.band {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-block-end: 6px solid var(--color-brand-deep);
+}
+
+.bandInner {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--gutter);
+}
+
+.heading {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.lede {
+  color: var(--color-on-brand-muted);
+  max-inline-size: 52ch;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--gutter) var(--space-8);
+  max-inline-size: 56rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.navLink {
+  padding-block: var(--space-1);
+  font-weight: 700;
+  text-decoration: none;
+  border-block-end: 3px solid transparent;
+}
+
+.navLink:hover {
+  text-decoration: underline;
+}
+
+.navLink[aria-current='page'] {
+  border-block-end-color: var(--color-brand);
+}
