@@ -12,10 +12,10 @@ A web platform for Sri Lanka that helps people find which pharmacies currently h
 | Backend         | Java 21, Spring Boot      |
 | Data access     | Spring Data JPA, Flyway   |
 | Database        | PostgreSQL                |
-| Identity / Auth | Choreo Identity           |
+| Identity / Auth | WSO2 Identity Server      |
 | CI/CD           | GitHub Actions            |
 
-Choreo Identity is used for development and evaluation. Its free trial lasts 30 days, so a live deployment needs a paid plan or an arrangement with the vendor.
+Sign-in uses WSO2 Identity Server, the open-source product, run by the project. It is free software but needs its own always-on host, so where it runs in production is still to be decided.
 
 ## Repository Structure
 
