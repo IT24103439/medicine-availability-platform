@@ -5,5 +5,17 @@ public enum PharmacyStatus {
     PENDING,
     APPROVED,
     REJECTED,
-    SUSPENDED
+    SUSPENDED;
+
+    /**
+     * The decisions an administrator may take. A new registration is approved or rejected, an approved
+     * pharmacy can be suspended, and a suspended or rejected one can be approved again.
+     */
+    public boolean canMoveTo(PharmacyStatus target) {
+        return switch (this) {
+            case PENDING -> target == APPROVED || target == REJECTED;
+            case APPROVED -> target == SUSPENDED;
+            case SUSPENDED, REJECTED -> target == APPROVED;
+        };
+    }
 }

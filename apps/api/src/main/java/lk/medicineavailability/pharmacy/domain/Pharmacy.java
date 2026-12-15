@@ -80,6 +80,17 @@ public class Pharmacy {
         this.registeredBy = registeredBy;
     }
 
+    /**
+     * Records an administrator's decision. A rejection reason exists only while the pharmacy is
+     * rejected, which the database also enforces.
+     */
+    public void review(PharmacyStatus decision, Long reviewer, Instant at, String reason) {
+        this.status = decision;
+        this.reviewedBy = reviewer;
+        this.reviewedAt = at;
+        this.rejectionReason = decision == PharmacyStatus.REJECTED ? reason : null;
+    }
+
     public UUID getId() {
         return id;
     }

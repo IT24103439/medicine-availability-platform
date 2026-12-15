@@ -1,5 +1,7 @@
 package lk.medicineavailability.location.repository;
 
+import java.util.Collection;
+import java.util.List;
 import lk.medicineavailability.location.domain.Locality;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,6 +10,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LocalityRepository extends JpaRepository<Locality, Long> {
+
+    @Query("select l from Locality l join fetch l.district where l.id in :ids")
+    List<Locality> findAllWithDistrictByIdIn(@Param("ids") Collection<Long> ids);
 
     // The district is fetched in the same query so listing a page does not load it row by row.
     @Query(
