@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import controls from '../../shared/ui/controls.module.css';
 import type { MyPharmacy, PharmacyReviewStatus } from './registrationApi';
 import styles from './MyPharmacyPage.module.css';
@@ -44,6 +45,11 @@ export function PharmacyStatusCard({ pharmacy, onEdit }: { pharmacy: MyPharmacy;
         )}
         {pharmacy.phone && <p>{pharmacy.phone}</p>}
       </div>
+      {pharmacy.status === 'APPROVED' && (
+        <Link to="/my-pharmacy/medicines" className={styles.submit}>
+          Manage my medicines
+        </Link>
+      )}
       {(pharmacy.status === 'PENDING' || pharmacy.status === 'REJECTED') && (
         <button type="button" className={`${controls.secondary} ${styles.submit}`} onClick={onEdit}>
           {pharmacy.status === 'REJECTED' ? 'Edit and resubmit' : 'Edit details'}

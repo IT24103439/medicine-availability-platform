@@ -268,6 +268,19 @@ describe('MyPharmacyPage', () => {
     expect(screen.queryByRole('button', { name: /Edit|resubmit/i })).not.toBeInTheDocument();
   });
 
+  it('links an approved pharmacy to its medicines, and no other state', async () => {
+    api({ mine: () => jsonResponse({ ...MINE, status: 'APPROVED' }) });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    expect(await screen.findByRole('link', { name: 'Manage my medicines' })).toHaveAttribute('href', '/my-pharmacy/medicines');
+  });
+
+  it('does not offer medicines before the pharmacy is approved', async () => {
+    api({ mine: () => jsonResponse({ ...MINE, status: 'PENDING' }) });
+    renderRoute('/my-pharmacy', { auth: signedInManager() });
+    await screen.findByRole('heading', { name: 'Waiting for approval' });
+    expect(screen.queryByRole('link', { name: 'Manage my medicines' })).not.toBeInTheDocument();
+  });
+
   it('lets a rejected pharmacy be corrected and sent for review again', async () => {
     const { updated, headers } = api({
       mine: () => jsonResponse({ ...MINE, status: 'REJECTED', rejectionReason: 'Address incomplete' }),

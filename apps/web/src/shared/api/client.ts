@@ -146,6 +146,14 @@ export function apiPutJson<T>(path: string, body: unknown, accessToken?: string)
   return sendJson<T>('PUT', path, body, accessToken);
 }
 
+/** Sends a DELETE to an endpoint that answers with no body. */
+export async function apiDelete(path: string, accessToken?: string): Promise<void> {
+  await send(buildUrl(path), {
+    method: 'DELETE',
+    headers: { Accept: 'application/json', ...authorization(accessToken) },
+  });
+}
+
 export async function apiPost(path: string, body: unknown): Promise<void> {
   await send(buildUrl(path), {
     method: 'POST',

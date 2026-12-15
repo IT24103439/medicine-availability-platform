@@ -5,6 +5,7 @@ import { AdminPharmaciesPage } from '../features/admin/AdminPharmaciesPage';
 import { AuthCallbackPage } from '../features/auth/AuthCallbackPage';
 import { ForPharmaciesPage } from '../features/info/ForPharmaciesPage';
 import { NotFoundPage } from '../features/info/NotFoundPage';
+import { MyMedicinesPage } from '../features/availability/MyMedicinesPage';
 import { MyPharmacyPage } from '../features/registration/MyPharmacyPage';
 import { PharmacyPage } from '../features/pharmacy/PharmacyPage';
 import { SearchPage } from '../features/search/SearchPage';
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'admin/medicines', element: <AdminMedicinesPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'my-pharmacy', element: <MyPharmacyPage /> },
+      { path: 'my-pharmacy/medicines', element: <MyMedicinesPage /> },
       { path: 'for-pharmacies', element: <ForPharmaciesPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -1,0 +1,103 @@
+.band {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-block-end: 6px solid var(--color-brand-deep);
+}
+
+.bandInner {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--gutter);
+}
+
+.heading {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.lede {
+  color: var(--color-on-brand-muted);
+  max-inline-size: 52ch;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--gutter) var(--space-8);
+  max-inline-size: 48rem;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.results,
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--rule-strong);
+}
+
+.candidate,
+.item {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-block-end: var(--rule);
+}
+
+.name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tint);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
