@@ -52,6 +52,17 @@ public class Medicine {
         this.dosageForm = dosageForm;
     }
 
+    public void change(String name, String genericName, String strength, String dosageForm) {
+        this.name = name;
+        this.genericName = genericName;
+        this.strength = strength;
+        this.dosageForm = dosageForm;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public UUID getId() {
         return id;
     }
