@@ -23,6 +23,7 @@ Sign-in uses WSO2 Identity Server, the open-source product, run by the project. 
 apps/
   api/    Spring Boot backend
   web/    React frontend
+  e2e/    Browser tests that run the whole application locally
 ```
 
 ## Running the backend
@@ -47,6 +48,17 @@ npm run dev:sample
 ```
 
 This serves the app at `http://localhost:5173` with fictional sample data and needs no backend. To use the real API instead, start the backend (see above), copy `apps/web/.env.example` to `apps/web/.env.local` and run `npm run dev`. The API only accepts requests from the origin set in `APP_CORS_ALLOWED_ORIGIN`, which must match the address of the frontend (`http://localhost:5173` by default). Sign-in stays hidden until `VITE_OIDC_AUTHORITY` and `VITE_OIDC_CLIENT_ID` are set in `.env.local`; register the app as a public single-page client at the identity provider with the redirect address `<frontend origin>/auth/callback`. The other scripts (`lint`, `typecheck`, `test`, `build`) are listed in `apps/web/package.json`.
+
+## Running the end-to-end tests
+
+The browser tests in `apps/e2e` start PostgreSQL (Docker), the API, a stand-in sign-in provider and the built frontend on spare local ports, run one journey from catalogue to report review, and stop everything again. They need Docker running, `JAVA_HOME` set to a Java 21 installation, and `npm ci` done in `apps/web`. They are not part of CI.
+
+```
+cd apps/e2e
+npm ci
+npm run install-browser
+npm test
+```
 
 ## License
 
