@@ -35,6 +35,10 @@ public class Locality {
         this.name = name;
     }
 
+    public void rename(String newName) {
+        this.name = newName;
+    }
+
     public Long getId() {
         return id;
     }
