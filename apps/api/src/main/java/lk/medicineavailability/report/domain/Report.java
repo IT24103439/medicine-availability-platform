@@ -64,6 +64,13 @@ public class Report {
         this.description = description;
     }
 
+    /** Closes the report. Only the report itself changes; nothing it is about is touched. */
+    public void close(ReportStatus outcome, Long reviewer, Instant at) {
+        this.status = outcome;
+        this.resolvedBy = reviewer;
+        this.resolvedAt = at;
+    }
+
     public UUID getId() {
         return id;
     }

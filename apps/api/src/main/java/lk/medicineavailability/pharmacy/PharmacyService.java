@@ -1,7 +1,10 @@
 package lk.medicineavailability.pharmacy;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lk.medicineavailability.identity.IdentityService;
 import lk.medicineavailability.identity.Role;
 import lk.medicineavailability.identity.UserAccount;
@@ -41,6 +44,12 @@ public class PharmacyService {
     @Transactional(readOnly = true)
     public boolean isApproved(UUID pharmacyId) {
         return repository.existsByIdAndStatus(pharmacyId, PharmacyStatus.APPROVED);
+    }
+
+    /** The names of the given pharmacies in any status, for administrators reading reports about them. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> findNames(Collection<UUID> pharmacyIds) {
+        return repository.findAllById(pharmacyIds).stream().collect(Collectors.toMap(Pharmacy::getId, Pharmacy::getName));
     }
 
     /**
