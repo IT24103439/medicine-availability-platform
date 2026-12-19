@@ -90,6 +90,9 @@ function Gate({ path, signInTitle, children }: { path: string; signInTitle: stri
         <NavLink to="/admin/medicines" className={styles.navLink}>
           Medicines
         </NavLink>
+        <NavLink to="/admin/reports" className={styles.navLink}>
+          Reports
+        </NavLink>
       </nav>
       {children}
     </>

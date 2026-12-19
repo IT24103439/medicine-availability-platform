@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import type { RouteObject } from 'react-router';
 import { AdminMedicinesPage } from '../features/admin/AdminMedicinesPage';
 import { AdminPharmaciesPage } from '../features/admin/AdminPharmaciesPage';
+import { AdminReportsPage } from '../features/admin/AdminReportsPage';
 import { AuthCallbackPage } from '../features/auth/AuthCallbackPage';
 import { ForPharmaciesPage } from '../features/info/ForPharmaciesPage';
 import { NotFoundPage } from '../features/info/NotFoundPage';
@@ -21,6 +22,7 @@ export const routes: RouteObject[] = [
       { path: 'pharmacies/:pharmacyId', element: <PharmacyPage /> },
       { path: 'admin/pharmacies', element: <AdminPharmaciesPage /> },
       { path: 'admin/medicines', element: <AdminMedicinesPage /> },
+      { path: 'admin/reports', element: <AdminReportsPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'my-pharmacy', element: <MyPharmacyPage /> },
       { path: 'my-pharmacy/medicines', element: <MyMedicinesPage /> },
